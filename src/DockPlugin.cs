@@ -38,7 +38,7 @@ namespace FifineMicMute
                 { PlaybackState.Unavailable, LoadImage(imageDirectory, "output-unavailable.png") },
                 { PlaybackState.Other, LoadImage(imageDirectory, "output-other.png") },
                 { PlaybackState.Simgot, LoadImage(imageDirectory, "output-simgot.png") },
-                { PlaybackState.Arzopa, LoadImage(imageDirectory, "output-arzopa.png") }
+                { PlaybackState.Redmi, LoadImage(imageDirectory, "output-redmi.png") }
             };
         }
 

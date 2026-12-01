@@ -1,8 +1,8 @@
 {
   "Author": "FIFINE Mic Mute contributors",
   "Name": "Звук Windows",
-  "Description": "Управляет мутом микрофона и переключает вывод Windows между SIMGOT и ARZOPA.",
-  "Version": "1.1.1",
+  "Description": "Управляет мутом микрофона и переключает вывод Windows между SIMGOT и Redmi.",
+  "Version": "1.1.2",
   "SDKVersion": 1,
   "CodePath": "MicMute.exe",
   "Icon": "images/plugin.png",
@@ -36,7 +36,7 @@
     {
       "UUID": "local.fifine.micmute.output",
       "Name": "Вывод звука",
-      "Tooltip": "Переключить вывод между SIMGOT и ARZOPA",
+      "Tooltip": "Переключить вывод между SIMGOT и Redmi",
       "Icon": "images/output.png",
       "Controllers": ["Keypad"],
       "SupportedInMultiActions": false,

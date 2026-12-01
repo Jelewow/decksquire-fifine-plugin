@@ -8,7 +8,7 @@ namespace FifineMicMute
         Unavailable,
         Other,
         Simgot,
-        Arzopa
+        Redmi
     }
 
     internal sealed class WindowsPlayback
@@ -89,7 +89,7 @@ namespace FifineMicMute
         private static string FindTarget(IMMDeviceEnumerator enumerator, PlaybackState current)
         {
             string simgot = null;
-            string arzopa = null;
+            string redmi = null;
             IMMDeviceCollection endpoints = null;
             try
             {
@@ -100,7 +100,7 @@ namespace FifineMicMute
                     return null;
                 }
 
-                for (uint index = 0; index < count && (simgot == null || arzopa == null); index++)
+                for (uint index = 0; index < count && (simgot == null || redmi == null); index++)
                 {
                     IMMDevice endpoint = null;
                     try
@@ -115,9 +115,9 @@ namespace FifineMicMute
                         {
                             simgot = DeviceId(endpoint);
                         }
-                        else if (match == PlaybackState.Arzopa && arzopa == null)
+                        else if (match == PlaybackState.Redmi && redmi == null)
                         {
-                            arzopa = DeviceId(endpoint);
+                            redmi = DeviceId(endpoint);
                         }
                     }
                     finally
@@ -133,9 +133,9 @@ namespace FifineMicMute
 
             switch (current)
             {
-                case PlaybackState.Simgot: return arzopa;
-                case PlaybackState.Arzopa: return simgot;
-                default: return simgot ?? arzopa;
+                case PlaybackState.Simgot: return redmi;
+                case PlaybackState.Redmi: return simgot;
+                default: return simgot ?? redmi;
             }
         }
 
@@ -149,9 +149,9 @@ namespace FifineMicMute
             {
                 return PlaybackState.Simgot;
             }
-            if (deviceName.IndexOf("ARZOPA", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (deviceName.IndexOf("Redmi 电脑音箱", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return PlaybackState.Arzopa;
+                return PlaybackState.Redmi;
             }
             return PlaybackState.Other;
         }
