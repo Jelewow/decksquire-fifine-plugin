@@ -26,7 +26,7 @@ You need a FIFINE AmpliGame D6, Windows 10 or 11, and FIFINE Control Deck 3.10.2
 
 ### Install DeckSquire
 
-1. Download the [DeckSquire 1.4.0 installer](https://raw.githubusercontent.com/Jelewow/fifine-d6-control-deck-tools/main/docs/space/1.4.0/local.fifine.micmute.sdPlugin) and open it with Control Deck.
+1. Download the [DeckSquire 1.4.0 installer](https://raw.githubusercontent.com/Jelewow/decksquire-fifine-plugin/main/docs/space/1.4.0/local.fifine.micmute.sdPlugin) and open it with Control Deck.
 2. Drag the actions you want from **DeckSquire** onto your D6. Select a key in the layout to open its settings.
 3. If you use the Unity actions, follow the [Unity Editor setup](#unity-editor) in each project.
 
@@ -34,7 +34,7 @@ Existing microphone, audio output, and Caps Lock keys keep their settings. If yo
 
 ### Install standalone plugins
 
-Download the Windows, battery, or Unity ZIP from [GitHub Releases](https://github.com/Jelewow/fifine-d6-control-deck-tools/releases/latest). Battery and Unity are also available from [GitHub Packages](#github-packages).
+Download the Windows, battery, or Unity ZIP from [GitHub Releases](https://github.com/Jelewow/decksquire-fifine-plugin/releases/latest). Battery and Unity are also available from [GitHub Packages](#github-packages).
 
 1. Extract each downloaded ZIP. If you built from source, use the plugin folders in `dist`.
 2. Fully exit Control Deck from the system tray.
@@ -49,7 +49,7 @@ Download the Windows, battery, or Unity ZIP from [GitHub Releases](https://githu
 
 ### GitHub Packages
 
-GitHub Packages hosts the same standalone ZIP files as GitHub Releases. [Battery 1.2.2](https://github.com/Jelewow/fifine-d6-control-deck-tools/pkgs/container/decksquire-battery) · [Unity 1.0.1](https://github.com/Jelewow/fifine-d6-control-deck-tools/pkgs/container/decksquire-unity)
+GitHub Packages hosts the same standalone ZIP files as GitHub Releases. [Battery 1.2.2](https://github.com/Jelewow/decksquire-fifine-plugin/pkgs/container/decksquire-battery) · [Unity 1.0.1](https://github.com/Jelewow/decksquire-fifine-plugin/pkgs/container/decksquire-unity)
 
 Install ORAS, then run the command for the plugin you want to download its ZIP to the current directory. [ORAS installation guide](https://oras.land/docs/installation/)
 
