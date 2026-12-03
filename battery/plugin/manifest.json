@@ -1,12 +1,12 @@
 {
   "Author": "FIFINE Tools contributors",
-  "Name": "Заряд устройств",
-  "Description": "Показывает заряд совместимых мышей и клавиатур на отдельных кнопках.",
-  "Version": "1.2.0",
+  "Name": "Device Batteries",
+  "Description": "Show the battery levels of supported mice and keyboards on separate keys.",
+  "Version": "1.2.1",
   "SDKVersion": 1,
   "CodePath": "BatteryIndicators.exe",
   "Icon": "images/plugin.png",
-  "Category": "Заряд устройств",
+  "Category": "Device Batteries",
   "CategoryIcon": "images/category.png",
   "OS": [
     {
@@ -20,8 +20,8 @@
   "Actions": [
     {
       "UUID": "local.fifine.battery.aurora",
-      "Name": "Заряд мыши",
-      "Tooltip": "Показывает заряд выбранной мыши. Нажатие обновляет показание.",
+      "Name": "Mouse Battery",
+      "Tooltip": "Show the selected mouse battery level. Press to refresh.",
       "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/mouse.png",
       "Controllers": ["Keypad"],
@@ -31,8 +31,8 @@
     },
     {
       "UUID": "local.fifine.battery.keychron",
-      "Name": "Заряд клавиатуры",
-      "Tooltip": "Показывает заряд выбранной клавиатуры. Нажатие обновляет показание.",
+      "Name": "Keyboard Battery",
+      "Tooltip": "Show the selected keyboard battery level. Press to refresh.",
       "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/keyboard.png",
       "Controllers": ["Keypad"],

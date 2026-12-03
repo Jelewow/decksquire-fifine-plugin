@@ -1,6 +1,6 @@
 # Mouse and keyboard battery indicators
 
-The **Заряд устройств** (Device batteries) category contains **Заряд мыши** (mouse battery) and **Заряд клавиатуры** (keyboard battery). Select either key in Control Deck and choose **Автоматически** (Automatic) or a specific device, then click **Сохранить** (Save).
+The **Device Batteries** category contains **Mouse Battery** and **Keyboard Battery**. Select either key in Control Deck, choose **Automatic** or a specific device, and click **Save**.
 
 ## Devices and connections
 
@@ -13,9 +13,9 @@ Automatic selection prefers a working dedicated reader, then a Windows-reported 
 ## Reading the key
 
 - **Percentage** is the latest reading from the device.
-- **ЗАРЯДКА** means the reader reports charging.
-- **ПОСЛЕДНИЙ** marks the last known percentage for that device when a new reading is unavailable.
-- **НЕТ ДАННЫХ** means the plugin has no stored reading for the selected source.
+- **CHARGING** means the reader reports charging.
+- **CACHED** marks the last known percentage for that device when a new reading is unavailable.
+- **NO DATA** means the plugin has no stored reading for the selected source.
 
 A visible key refreshes about once a minute. Press it to refresh immediately. The cache for each selected device is kept between Control Deck restarts.
 

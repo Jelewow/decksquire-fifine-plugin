@@ -127,7 +127,7 @@ namespace FifineTools.Battery
                 if (!readings.ContainsKey(container) || !string.IsNullOrWhiteSpace(name))
                 {
                     readings[container] = new WindowsBatteryDevice(container,
-                        string.IsNullOrWhiteSpace(name) ? (mouse ? "Мышь" : "Клавиатура") : name,
+                        string.IsNullOrWhiteSpace(name) ? (mouse ? "Mouse" : "Keyboard") : name,
                         percent.Value, shared.Contains(container));
                 }
             }

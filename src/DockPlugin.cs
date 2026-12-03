@@ -19,8 +19,6 @@ namespace FifineMicMute
         private readonly WindowsPlayback playback;
         private readonly Dictionary<MicrophoneState, string> microphoneImages;
         private readonly string playbackUnavailableImage;
-        private readonly string simgotImage;
-        private readonly string redmiImage;
         private readonly string capsLockOnImage;
         private readonly string capsLockOffImage;
         private readonly Dictionary<string, VisibleKey> visibleKeys = new Dictionary<string, VisibleKey>();
@@ -41,8 +39,6 @@ namespace FifineMicMute
                 { MicrophoneState.Muted, LoadImage(imageDirectory, "muted.png") }
             };
             playbackUnavailableImage = LoadImage(imageDirectory, "output-unavailable.png");
-            simgotImage = LoadImage(imageDirectory, "output-simgot.png");
-            redmiImage = LoadImage(imageDirectory, "output-redmi.png");
             capsLockOnImage = LoadImage(imageDirectory, "caps-lock-on.png");
             capsLockOffImage = LoadImage(imageDirectory, "caps-lock-off.png");
         }
@@ -171,8 +167,6 @@ namespace FifineMicMute
         private string PlaybackImage(PlaybackEndpoint current)
         {
             if (current == null) return playbackUnavailableImage;
-            if (current.Name.IndexOf("SIMGOT", StringComparison.OrdinalIgnoreCase) >= 0) return simgotImage;
-            if (current.Name.IndexOf("Redmi 电脑音箱", StringComparison.OrdinalIgnoreCase) >= 0) return redmiImage;
 
             if (!string.Equals(displayedPlaybackName, current.Name, StringComparison.Ordinal))
             {

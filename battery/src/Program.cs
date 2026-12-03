@@ -103,8 +103,8 @@ namespace FifineTools.Battery
                         {
                             id = LegacyId(device),
                             name = device == BatteryDevice.Mouse
-                                ? "I/O Aurora (USB / 2,4 ГГц)"
-                                : "Keychron Q1 HE (USB / 2,4 ГГц / Bluetooth)"
+                                ? "I/O Aurora (USB / 2.4 GHz)"
+                                : "Keychron Q1 HE (USB / 2.4 GHz / Bluetooth)"
                         });
                         await connection.SendToInspectorAsync(message, new { devices });
                     }

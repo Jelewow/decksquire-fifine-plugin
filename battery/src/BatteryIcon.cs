@@ -38,9 +38,9 @@ namespace FifineTools.Battery
                     : "—";
                 graphics.DrawString(level, percentFont, brush, new RectangleF(5, 51, 118, 43), centered);
 
-                string label = display.LastKnown ? "ПОСЛЕДНИЙ" :
-                    display.Charging ? "ЗАРЯДКА" :
-                    display.Percent.HasValue ? string.Empty : "НЕТ ДАННЫХ";
+                string label = display.LastKnown ? "CACHED" :
+                    display.Charging ? "CHARGING" :
+                    display.Percent.HasValue ? string.Empty : "NO DATA";
                 graphics.DrawString(label, labelFont, brush, new RectangleF(5, 96, 118, 21), centered);
                 bitmap.Save(bytes, ImageFormat.Png);
                 return bytes.ToArray();
