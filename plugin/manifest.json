@@ -2,7 +2,7 @@
   "Author": "FIFINE Mic Mute contributors",
   "Name": "Windows",
   "Description": "Управляет микрофоном и выходом звука, показывает состояние Caps Lock.",
-  "Version": "1.2.0",
+  "Version": "1.2.1",
   "SDKVersion": 1,
   "CodePath": "MicMute.exe",
   "Icon": "images/plugin.png",
