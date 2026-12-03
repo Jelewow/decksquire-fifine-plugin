@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('Microphone', 'Unity', 'Battery')]
+    [ValidateSet('Microphone', 'Unity', 'Battery', 'DeckSquire')]
     [string]$Plugin = 'Microphone'
 )
 
@@ -11,6 +11,11 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
 }
 if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
     throw 'The Windows .NET Framework C# compiler was not found.'
+}
+
+if ($Plugin -eq 'DeckSquire') {
+    & (Join-Path $PSScriptRoot 'decksquire\build.ps1') -Compiler $compiler
+    return
 }
 
 $sourceRoot = $PSScriptRoot

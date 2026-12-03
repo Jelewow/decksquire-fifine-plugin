@@ -9,7 +9,7 @@ namespace FifineMicMute
         {
             return StreamDockConnection.Run(args, connection =>
                 new DockPlugin(connection, new WindowsMicrophone(), new WindowsPlayback(),
-                    AppDomain.CurrentDomain.BaseDirectory).RunAsync());
+                    AppDomain.CurrentDomain.BaseDirectory).RunAsync(connection.ReceiveAsync));
         }
     }
 }

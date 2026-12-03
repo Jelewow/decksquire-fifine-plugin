@@ -15,6 +15,7 @@ namespace FifineTools
         private readonly WebSocket socket;
         private readonly JavaScriptSerializer reader = new JavaScriptSerializer();
         private readonly JavaScriptSerializer writer = new JavaScriptSerializer();
+        private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1);
         private readonly byte[] receiveBuffer = new byte[8192];
 
         private StreamDockConnection(WebSocket socket)
@@ -72,10 +73,19 @@ namespace FifineTools
             }
         }
 
-        internal Task SendAsync(object message)
+        internal async Task SendAsync(object message)
         {
-            byte[] bytes = Encoding.UTF8.GetBytes(writer.Serialize(message));
-            return socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
+            await sendLock.WaitAsync();
+            try
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(writer.Serialize(message));
+                await socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true,
+                    CancellationToken.None);
+            }
+            finally
+            {
+                sendLock.Release();
+            }
         }
 
         internal Task SendToInspectorAsync(DockEvent message, object payload)
