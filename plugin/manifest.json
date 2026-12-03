@@ -1,8 +1,8 @@
 {
   "Author": "FIFINE Mic Mute contributors",
   "Name": "Windows",
-  "Description": "Управляет микрофоном и выходом звука, показывает состояние Caps Lock.",
-  "Version": "1.3.0",
+  "Description": "Control the Windows microphone and audio output, and see the Caps Lock state.",
+  "Version": "1.3.1",
   "SDKVersion": 1,
   "CodePath": "MicMute.exe",
   "Icon": "images/plugin.png",
@@ -20,8 +20,8 @@
   "Actions": [
     {
       "UUID": "local.fifine.micmute.toggle",
-      "Name": "Микрофон Windows",
-      "Tooltip": "Включить или выключить микрофон по умолчанию",
+      "Name": "Windows Microphone",
+      "Tooltip": "Mute or unmute the default Windows microphone",
       "Icon": "images/action.png",
       "Controllers": ["Keypad"],
       "SupportedInMultiActions": false,
@@ -35,8 +35,8 @@
     },
     {
       "UUID": "local.fifine.micmute.output",
-      "Name": "Вывод звука",
-      "Tooltip": "Переключить вывод между двумя устройствами, выбранными в настройках кнопки",
+      "Name": "Audio Output",
+      "Tooltip": "Switch between the two outputs selected in the key settings",
       "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/output.png",
       "Controllers": ["Keypad"],
@@ -52,7 +52,7 @@
     {
       "UUID": "local.fifine.micmute.capslock",
       "Name": "Caps Lock",
-      "Tooltip": "Показать, включён ли Caps Lock в Windows",
+      "Tooltip": "Show whether Caps Lock is on in Windows",
       "Icon": "images/caps-lock-off.png",
       "Controllers": ["Keypad"],
       "SupportedInMultiActions": false,

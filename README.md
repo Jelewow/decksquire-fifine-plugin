@@ -5,10 +5,10 @@
 Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microphone, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
 <img src="plugin/images/muted.png" width="72" alt="Microphone muted">
-<img src="plugin/images/output-redmi.png" width="72" alt="Active audio output">
+<img src="docs/images/audio-output.png" width="72" alt="Active audio output">
 <img src="plugin/images/caps-lock-on.png" width="72" alt="Caps Lock enabled">
-<img src="battery/plugin/images/mouse.png" width="72" alt="Mouse battery">
-<img src="battery/plugin/images/keyboard.png" width="72" alt="Keyboard battery">
+<img src="docs/images/mouse-battery.png" width="72" alt="Mouse battery">
+<img src="docs/images/keyboard-battery.png" width="72" alt="Keyboard battery">
 <img src="unity/plugin/images/play.png" width="72" alt="Unity Play Mode">
 
 [Quick start](#quick-start) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity](#unity-editor)
@@ -20,7 +20,7 @@ Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microph
 | Plugin | D6 actions |
 | --- | --- |
 | **Windows** | Toggle the default microphone's mute state, switch between two chosen audio outputs, and see Caps Lock at a glance. |
-| **Device batteries** | Track a keyboard and a mouse. Choose an individual device or use automatic selection. |
+| **Device Batteries** | Track a keyboard and a mouse. Choose an individual device or use automatic selection. |
 | **Unity** | Enter or exit Play Mode, pause or resume, and advance a frame. |
 
 ## Quick start
@@ -49,24 +49,24 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugi
 
 ### Audio output
 
-1. Add **Вывод звука** from the **Windows** category, then select that key in Control Deck.
-2. Choose two different Windows devices under **Первый выход** (first output) and **Второй выход** (second output).
-3. Click **Сохранить** (Save). Use **Обновить список** (Refresh list) after connecting another output.
+1. Add **Audio Output** from the **Windows** category, then select that key in Control Deck.
+2. Choose two different Windows devices under **First output** and **Second output**.
+3. Click **Save**. Use **Refresh list** after connecting another output.
 
-For example, set the first output to your speakers and the second to your headphones. Press the D6 key to switch between them. The key shows the current Windows output, including changes made in Windows Settings. If another output is active, the key selects the first available device from the chosen pair.
+For example, set the first output to your speakers and the second to your headphones. Press the D6 key to switch between them. The key draws the active device's name from Windows and follows changes made in Windows Settings. If another output is active, the key selects the first available device from the chosen pair.
 
 The key changes the default output for both regular audio and communications. In TeamSpeak, select **Default** for playback to follow these changes. Profiles using the original SIMGOT/Redmi pair can start with those devices whenever Windows can find them. [Windows communications devices](https://learn.microsoft.com/en-us/windows/win32/coreaudio/using-the-communication-device)
 
 ### Microphone and Caps Lock
 
-- **Микрофон Windows** toggles the Windows default input. **ВКЛ** is unmuted, **МУТ** is muted, and **Н/Д** means the input is unavailable. The key also follows mute changes from Windows. [Windows endpoint volume](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume)
-- **Caps Lock** turns red and shows **ВКЛ** when enabled. The label updates automatically when Caps Lock changes in Windows. Pressing the D6 key refreshes the display.
+- **Windows Microphone** toggles the Windows default input. **ON** is unmuted, **MUTED** is muted, and **N/A** means the input is unavailable. The key also follows mute changes from Windows. [Windows endpoint volume](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume)
+- **Caps Lock** turns red and shows **ON** when enabled, and shows **OFF** when disabled. The label updates automatically when Caps Lock changes in Windows. Pressing the D6 key refreshes the display.
 
 ## Battery indicators
 
-Add **Заряд мыши** (mouse battery) or **Заряд клавиатуры** (keyboard battery) from **Заряд устройств**. Open the key settings and choose **Автоматически** (Automatic) or a specific device. The device list includes peripherals that are currently reporting a battery percentage to Windows.
+Add **Mouse Battery** or **Keyboard Battery** from **Device Batteries**. Open the key settings and choose **Automatic** or a specific device. The device list includes peripherals that are currently reporting a battery percentage to Windows.
 
-The keys refresh about once a minute while visible. Press a key to refresh immediately. **ПОСЛЕДНИЙ** marks a cached reading and **НЕТ ДАННЫХ** means a reading is unavailable.
+The keys refresh about once a minute while visible. Press a key to refresh immediately. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known percentage, and **NO DATA** means no reading is available.
 
 | Connection | How readings are obtained |
 | --- | --- |
@@ -78,7 +78,7 @@ See the [battery guide](battery/README.md) for model details and firmware requir
 
 ## Unity Editor
 
-The Unity build bundles the D6 plugin and a local Editor package. Add `unity/package/package.json` to each project through **Package Manager → Add package from disk**, then assign **Play Mode**, **Пауза** (Pause), and **Следующий кадр** (Next frame) from the **Unity** category. The controls work in the background with one Editor open. With several projects open, they target the focused Editor. [Unity setup guide](unity/README.md)
+The Unity build bundles the D6 plugin and a local Editor package. Add `unity/package/package.json` to each project through **Package Manager → Add package from disk**, then assign **Play Mode**, **Pause**, and **Next Frame** from the **Unity** category. The controls work in the background with one Editor open. With several projects open, they target the focused Editor. [Unity setup guide](unity/README.md)
 
 ## Troubleshooting
 

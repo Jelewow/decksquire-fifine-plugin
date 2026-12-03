@@ -21,7 +21,7 @@
     }
 
     function loadDevices() {
-        if (send("sendToPlugin", { request: "devices" })) status.textContent = "Загружаем устройства…";
+        if (send("sendToPlugin", { request: "devices" })) status.textContent = "Loading devices…";
     }
 
     function updateSave() {
@@ -43,8 +43,8 @@
         for (const field of fields) {
             const value = settings[field.id] || defaults[field.id] || (audio ? "" : "auto");
             field.options.length = 0;
-            if (audio) option(field, "", "Выберите выход");
-            else option(field, "auto", "Автоматически");
+            if (audio) option(field, "", "Select an output");
+            else option(field, "auto", "Automatic");
             for (const device of devices) {
                 const label = names.get(device.name) > 1
                     ? device.name + " (" + device.id.slice(-9).replace(/[{}]/g, "") + ")"
@@ -52,14 +52,14 @@
                 option(field, device.id, label, device.name);
             }
             if (value && value !== "auto" && !devices.some(device => device.id === value)) {
-                const name = settings[field.id + "Name"] || "Сохранённое устройство";
-                option(field, value, name + " (недоступно)", name);
+                const name = settings[field.id + "Name"] || "Saved device";
+                option(field, value, name + " (unavailable)", name);
             }
             field.value = value;
             field.disabled = false;
         }
         status.textContent = audio && devices.length < 2
-            ? "Выберите два подключённых выхода Windows."
+            ? "Choose two connected Windows outputs."
             : "";
         updateSave();
     }
@@ -76,7 +76,7 @@
         }
         if (send("setSettings", next)) {
             settings = next;
-            status.textContent = "Сохранено.";
+            status.textContent = "Saved.";
         }
     });
     refresh.addEventListener("click", loadDevices);
@@ -112,7 +112,7 @@
         };
         socket.onclose = () => {
             refresh.disabled = save.disabled = true;
-            status.textContent = "Связь с Control Deck закрыта.";
+            status.textContent = "Disconnected from Control Deck.";
         };
     };
 

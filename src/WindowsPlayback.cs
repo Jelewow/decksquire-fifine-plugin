@@ -172,7 +172,7 @@ namespace FifineMicMute
             string id = DeviceId(endpoint);
             string name = DeviceName(endpoint);
             return string.IsNullOrEmpty(id) ? null : new PlaybackEndpoint(id,
-                string.IsNullOrWhiteSpace(name) ? "Устройство вывода" : name);
+                string.IsNullOrWhiteSpace(name) ? "Audio output" : name);
         }
 
 
