@@ -11,6 +11,7 @@ namespace FifineMicMute
     {
         private const string MicrophoneAction = "local.fifine.micmute.toggle";
         private const string PlaybackAction = "local.fifine.micmute.output";
+        private const string CapsLockAction = "local.fifine.micmute.capslock";
         private const int PollIntervalMilliseconds = 500;
 
         private readonly StreamDockConnection connection;
@@ -18,6 +19,8 @@ namespace FifineMicMute
         private readonly WindowsPlayback playback;
         private readonly Dictionary<MicrophoneState, string> microphoneImages;
         private readonly Dictionary<PlaybackState, string> playbackImages;
+        private readonly string capsLockOnImage;
+        private readonly string capsLockOffImage;
         private readonly Dictionary<string, VisibleKey> visibleKeys = new Dictionary<string, VisibleKey>();
 
         internal DockPlugin(StreamDockConnection connection, IMicrophone microphone, WindowsPlayback playback,
@@ -40,6 +43,8 @@ namespace FifineMicMute
                 { PlaybackState.Simgot, LoadImage(imageDirectory, "output-simgot.png") },
                 { PlaybackState.Redmi, LoadImage(imageDirectory, "output-redmi.png") }
             };
+            capsLockOnImage = LoadImage(imageDirectory, "caps-lock-on.png");
+            capsLockOffImage = LoadImage(imageDirectory, "caps-lock-off.png");
         }
 
         internal async Task RunAsync()
@@ -53,13 +58,9 @@ namespace FifineMicMute
                     nextPoll = nextPoll ?? Task.Delay(PollIntervalMilliseconds);
                     if (await Task.WhenAny(nextMessage, nextPoll) == nextPoll)
                     {
-                        if (visibleKeys.Values.Any(key => key.Action == MicrophoneAction))
+                        foreach (string action in visibleKeys.Values.Select(key => key.Action).Distinct())
                         {
-                            await UpdateAsync(MicrophoneAction);
-                        }
-                        if (visibleKeys.Values.Any(key => key.Action == PlaybackAction))
-                        {
-                            await UpdateAsync(PlaybackAction);
+                            await UpdateAsync(action);
                         }
                         nextPoll = null;
                         continue;
@@ -84,7 +85,8 @@ namespace FifineMicMute
         private async Task HandleEventAsync(DockEvent message)
         {
             string context = message.Context;
-            if ((message.Action != MicrophoneAction && message.Action != PlaybackAction) || string.IsNullOrEmpty(context))
+            if ((message.Action != MicrophoneAction && message.Action != PlaybackAction &&
+                message.Action != CapsLockAction) || string.IsNullOrEmpty(context))
             {
                 return;
             }
@@ -96,7 +98,7 @@ namespace FifineMicMute
                     await UpdateAsync(message.Action);
                     break;
                 case "keyDown":
-                    await UpdateAsync(message.Action, toggle: true);
+                    await UpdateAsync(message.Action, toggle: message.Action != CapsLockAction);
                     break;
                 case "willDisappear":
                     visibleKeys.Remove(context);
@@ -106,9 +108,22 @@ namespace FifineMicMute
 
         private async Task UpdateAsync(string action, bool toggle = false)
         {
-            string image = action == MicrophoneAction
-                ? microphoneImages[toggle ? microphone.Toggle() : microphone.Read()]
-                : playbackImages[toggle ? playback.Toggle() : playback.Read()];
+            string image;
+            switch (action)
+            {
+                case MicrophoneAction:
+                    image = microphoneImages[toggle ? microphone.Toggle() : microphone.Read()];
+                    break;
+                case PlaybackAction:
+                    image = playbackImages[toggle ? playback.Toggle() : playback.Read()];
+                    break;
+                case CapsLockAction:
+                    image = WindowsCapsLock.IsEnabled() ? capsLockOnImage : capsLockOffImage;
+                    break;
+                default:
+                    return;
+            }
+
             foreach (var key in visibleKeys)
             {
                 if (key.Value.Action != action || key.Value.LastImage == image)
