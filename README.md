@@ -49,7 +49,9 @@ Download the Windows, battery, or Unity ZIP from [GitHub Releases](https://githu
 
 ### GitHub Packages
 
-Install [ORAS](https://oras.land/docs/installation/) and run the command for the standalone plugin you want. Each command downloads its ZIP to the current directory.
+GitHub Packages hosts the same standalone ZIP files as GitHub Releases. [Battery 1.2.2](https://github.com/Jelewow/fifine-d6-control-deck-tools/pkgs/container/decksquire-battery) · [Unity 1.0.1](https://github.com/Jelewow/fifine-d6-control-deck-tools/pkgs/container/decksquire-unity)
+
+Install ORAS, then run the command for the plugin you want to download its ZIP to the current directory. [ORAS installation guide](https://oras.land/docs/installation/)
 
 ```powershell
 oras pull ghcr.io/jelewow/decksquire-battery:1.2.2
