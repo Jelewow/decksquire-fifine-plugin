@@ -1,12 +1,12 @@
 {
   "Author": "FIFINE Mic Mute contributors",
-  "Name": "Звук Windows",
-  "Description": "Управляет мутом микрофона и переключает вывод Windows между SIMGOT и Redmi.",
-  "Version": "1.1.2",
+  "Name": "Windows",
+  "Description": "Управляет микрофоном и выходом звука, показывает состояние Caps Lock.",
+  "Version": "1.2.0",
   "SDKVersion": 1,
   "CodePath": "MicMute.exe",
   "Icon": "images/plugin.png",
-  "Category": "Звук Windows",
+  "Category": "Windows",
   "CategoryIcon": "images/category.png",
   "OS": [
     {
@@ -44,6 +44,21 @@
       "States": [
         {
           "Image": "images/output-unavailable.png",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "local.fifine.micmute.capslock",
+      "Name": "Caps Lock",
+      "Tooltip": "Показать, включён ли Caps Lock в Windows",
+      "Icon": "images/caps-lock-off.png",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "images/caps-lock-off.png",
           "ShowTitle": false
         }
       ]
