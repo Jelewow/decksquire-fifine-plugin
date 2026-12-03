@@ -11,32 +11,33 @@ namespace FifineTools.Battery
     {
         private static int Main(string[] args)
         {
-            return StreamDockConnection.Run(args, connection => new BatteryPlugin(connection).RunAsync());
+            return StreamDockConnection.Run(args, connection =>
+                new BatteryPlugin(connection, "local.fifine.battery.").RunAsync(connection.ReceiveAsync));
         }
     }
 
     internal sealed class BatteryPlugin
     {
-        private const string MouseAction = "local.fifine.battery.aurora";
-        private const string KeyboardAction = "local.fifine.battery.keychron";
         private const string Automatic = "auto";
         private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(60);
 
         private readonly StreamDockConnection connection;
+        private readonly string actionPrefix;
         private readonly BatteryCache cache;
         private readonly Dictionary<string, int?> lastKnown = new Dictionary<string, int?>();
         private readonly Dictionary<string, VisibleKey> keys = new Dictionary<string, VisibleKey>();
 
-        internal BatteryPlugin(StreamDockConnection connection)
+        internal BatteryPlugin(StreamDockConnection connection, string actionPrefix)
         {
             this.connection = connection;
+            this.actionPrefix = actionPrefix;
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             cache = new BatteryCache(Path.Combine(local, "FifineTools", "Battery"));
         }
 
-        internal async Task RunAsync()
+        internal async Task RunAsync(Func<Task<DockEvent>> receiveAsync)
         {
-            Task<DockEvent> message = connection.ReceiveAsync();
+            Task<DockEvent> message = receiveAsync();
             Task timer = null;
             while (true)
             {
@@ -58,7 +59,7 @@ namespace FifineTools.Battery
                     return;
                 }
                 await HandleAsync(received);
-                message = connection.ReceiveAsync();
+                message = receiveAsync();
                 if (keys.Count == 0)
                 {
                     timer = null;
@@ -68,15 +69,16 @@ namespace FifineTools.Battery
 
         private async Task HandleAsync(DockEvent message)
         {
-            if (string.IsNullOrEmpty(message.Context))
+            if (string.IsNullOrEmpty(message.Context) || message.Action == null ||
+                !message.Action.StartsWith(actionPrefix, StringComparison.Ordinal))
             {
                 return;
             }
             BatteryDevice device;
-            switch (message.Action)
+            switch (message.Action.Substring(actionPrefix.Length))
             {
-                case MouseAction: device = BatteryDevice.Mouse; break;
-                case KeyboardAction: device = BatteryDevice.Keyboard; break;
+                case "aurora": device = BatteryDevice.Mouse; break;
+                case "keychron": device = BatteryDevice.Keyboard; break;
                 default: return;
             }
 

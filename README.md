@@ -4,6 +4,8 @@
 
 Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microphone, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
+**DeckSquire** combines all eight actions in one plugin for Space.
+
 <img src="plugin/images/muted.png" width="72" alt="Microphone muted">
 <img src="docs/images/audio-output.png" width="72" alt="Active audio output">
 <img src="plugin/images/caps-lock-on.png" width="72" alt="Caps Lock enabled">
@@ -45,6 +47,22 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugi
 | Windows | `local.fifine.micmute.sdPlugin` |
 | Device Batteries | `local.fifine.battery.sdPlugin` |
 | Unity | `local.fifine.unitycontrols.sdPlugin` |
+
+### DeckSquire for Space
+
+Build the combined installer from the repository root.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin DeckSquire
+```
+
+Upload `dist/decksquire/local.fifine.micmute.sdPlugin` as the DeckSquire installer. The same file can be installed from Windows by opening it with Control Deck. Keep the installer filename so it matches the package folder.
+
+The [Space listing kit](docs/space/README.md) contains the upload files and listing text.
+
+DeckSquire uses the existing Windows action IDs, so assigned microphone, audio output, and Caps Lock keys keep their settings. To move keys from the individual Battery and Unity plugins to DeckSquire, assign the corresponding actions from the **DeckSquire** category.
+
+For Unity actions, open the key settings in Control Deck and follow the setup instructions to add the bundled package to each Unity 6 project.
 
 ## Windows controls
 

@@ -43,9 +43,9 @@ namespace FifineMicMute
             capsLockOffImage = LoadImage(imageDirectory, "caps-lock-off.png");
         }
 
-        internal async Task RunAsync()
+        internal async Task RunAsync(Func<Task<DockEvent>> receiveAsync)
         {
-            Task<DockEvent> nextMessage = connection.ReceiveAsync();
+            Task<DockEvent> nextMessage = receiveAsync();
             Task nextPoll = null;
             while (true)
             {
@@ -70,7 +70,7 @@ namespace FifineMicMute
                 }
 
                 await HandleEventAsync(message);
-                nextMessage = connection.ReceiveAsync();
+                nextMessage = receiveAsync();
                 if (visibleKeys.Count == 0)
                 {
                     nextPoll = null;
