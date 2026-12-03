@@ -1,25 +1,20 @@
 <div align="center">
 
-# FIFINE D6 Control Deck Tools
+<img src="docs/space/assets/decksquire-avatar.png" width="96" height="96" alt="DeckSquire robot mascot">
 
-Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microphone, check Caps Lock and battery levels, and control Unity Editor from the deck.
+# DeckSquire
 
-**DeckSquire** combines all eight actions in one plugin for Space.
+Eight actions for the FIFINE AmpliGame D6 on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
-<img src="plugin/images/muted.png" width="72" alt="Microphone muted">
-<img src="docs/images/audio-output.png" width="72" alt="Active audio output">
-<img src="plugin/images/caps-lock-on.png" width="72" alt="Caps Lock enabled">
-<img src="docs/images/mouse-battery.png" width="72" alt="Mouse battery">
-<img src="docs/images/keyboard-battery.png" width="72" alt="Keyboard battery">
-<img src="unity/plugin/images/play.png" width="72" alt="Unity Play Mode">
-
-[Download](https://github.com/Jelewow/fifine-d6-control-deck-tools/releases/latest) · [Quick start](#quick-start) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity](#unity-editor)
+[Quick start](#quick-start) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
 
 </div>
 
+![DeckSquire robot with the Windows controls, battery indicators, and Unity actions](docs/space/assets/decksquire-overview.png)
+
 ## Actions
 
-| Plugin | D6 actions |
+| Feature | D6 actions |
 | --- | --- |
 | **Windows** | Toggle the default microphone's mute state, switch between two chosen audio outputs, and see Caps Lock at a glance. |
 | **Device Batteries** | Track a keyboard and a mouse. Choose an individual device or use automatic selection. |
@@ -27,15 +22,19 @@ Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microph
 
 ## Quick start
 
-You need a FIFINE D6, Windows 10 or 11, and FIFINE Control Deck 3.10.201.0506 or later. Unity controls also require Unity 6.
+You need a FIFINE AmpliGame D6, Windows 10 or 11, and FIFINE Control Deck 3.10.201.0506 or later. Unity controls also require Unity 6.
 
-Download the ZIP for each plugin you want from [GitHub Releases](https://github.com/Jelewow/fifine-d6-control-deck-tools/releases/latest). To build from source, run the matching commands from the repository root. The build uses the .NET Framework compiler included with Windows.
+### Install DeckSquire
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin Battery
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin Unity
-```
+1. Download the [DeckSquire 1.4.0 installer](https://raw.githubusercontent.com/Jelewow/fifine-d6-control-deck-tools/main/docs/space/1.4.0/local.fifine.micmute.sdPlugin) and open it with Control Deck.
+2. Drag the actions you want from **DeckSquire** onto your D6. Select a key in the layout to open its settings.
+3. If you use the Unity actions, follow the [Unity Editor setup](#unity-editor) in each project.
+
+Existing microphone, audio output, and Caps Lock keys keep their settings. If you use the standalone battery or Unity plugins, reassign their keys from **DeckSquire** to use the combined plugin.
+
+### Install standalone plugins
+
+Download the Windows, battery, or Unity ZIP from [GitHub Releases](https://github.com/Jelewow/fifine-d6-control-deck-tools/releases/latest). Battery and Unity are also available from [GitHub Packages](#github-packages).
 
 1. Extract each downloaded ZIP. If you built from source, use the plugin folders in `dist`.
 2. Fully exit Control Deck from the system tray.
@@ -48,31 +47,39 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugi
 | Device Batteries | `local.fifine.battery.sdPlugin` |
 | Unity | `local.fifine.unitycontrols.sdPlugin` |
 
-### DeckSquire for Space
+### GitHub Packages
 
-Build the combined installer from the repository root.
+Install [ORAS](https://oras.land/docs/installation/) and run the command for the standalone plugin you want. Each command downloads its ZIP to the current directory.
+
+```powershell
+oras pull ghcr.io/jelewow/decksquire-battery:1.2.2
+oras pull ghcr.io/jelewow/decksquire-unity:1.0.1
+```
+
+Extract the ZIP and follow the [standalone installation steps](#install-standalone-plugins). The Unity ZIP also contains the [Editor package](#unity-editor) for your Unity project.
+
+### Build from source
+
+Run the matching command from the repository root. The build uses the .NET Framework compiler included with Windows.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin DeckSquire
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin Battery
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin Unity
 ```
 
-Upload `dist/decksquire/local.fifine.micmute.sdPlugin` as the DeckSquire installer. The same file can be installed from Windows by opening it with Control Deck. Keep the installer filename so it matches the package folder.
-
-The [Space listing kit](docs/space/README.md) contains the upload files and listing text.
-
-DeckSquire uses the existing Windows action IDs, so assigned microphone, audio output, and Caps Lock keys keep their settings. To move keys from the individual Battery and Unity plugins to DeckSquire, assign the corresponding actions from the **DeckSquire** category.
-
-For Unity actions, open the key settings in Control Deck and follow the setup instructions to add the bundled package to each Unity 6 project.
+The DeckSquire build writes the installer to `dist/decksquire/local.fifine.micmute.sdPlugin`. The standalone builds write their plugin folders and ZIPs to `dist`.
 
 ## Windows controls
 
 ### Audio output
 
-1. Add **Audio Output** from the **Windows** category, then select that key in Control Deck.
+1. Add **Audio Output** from **DeckSquire** or the standalone **Windows** category, then select that key in Control Deck.
 2. Choose two different Windows devices under **First output** and **Second output**.
 3. Click **Save**. Use **Refresh list** after connecting another output.
 
-![Audio Output settings in Control Deck with two selected Windows playback devices](docs/images/control-deck-audio-output.png)
+![Audio Output settings in Control Deck with two selected Windows playback devices](docs/space/assets/control-deck-audio-output.png)
 
 For example, set the first output to your speakers and the second to your headphones. Press the D6 key to switch between them. The key draws the active device's name from Windows and follows changes made in Windows Settings. If another output is active, the key selects the first available device from the chosen pair.
 
@@ -85,9 +92,9 @@ The key changes the default output for both regular audio and communications. In
 
 ## Battery indicators
 
-Add **Mouse Battery** or **Keyboard Battery** from **Device Batteries**. Open the key settings and choose **Automatic** or a specific device.
+Add **Mouse Battery** or **Keyboard Battery** from **DeckSquire** or the standalone **Device Batteries** category. Open the key settings and choose **Automatic** or a specific device.
 
-![Mouse Battery settings in Control Deck with automatic device selection](docs/images/control-deck-mouse-battery.png)
+![Mouse Battery settings in Control Deck with automatic device selection](docs/space/assets/control-deck-mouse-battery.png)
 
 The keys get a reading when they appear or when you select a different device, then refresh about once a minute while visible. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known percentage, and **NO DATA** means no reading is available.
 
@@ -102,7 +109,13 @@ We tested the battery indicators on the **I/O Aurora** and **Keychron Q1 HE**. B
 
 ## Unity Editor
 
-The Unity build bundles the D6 plugin and a local Editor package. Add `unity/package/package.json` to each project through **Package Manager → Add package from disk**, then assign **Play Mode**, **Pause**, and **Next Frame** from the **Unity** category. The controls work in the background with one Editor open. With several projects open, they target the focused Editor. [Unity setup guide](unity/README.md)
+In each Unity 6 project, open **Package Manager → Add package from disk** and select `package.json` from the plugin you installed.
+
+- **DeckSquire** · `%APPDATA%\HotSpot\StreamDock\plugins\local.fifine.micmute.sdPlugin\unity-package\package.json`. The key settings also show this path.
+- **Standalone Unity ZIP** · `package/package.json` in the extracted ZIP. Keep that folder where Unity can access it.
+- **Repository checkout** · `unity/package/package.json`.
+
+Assign **Play Mode**, **Pause**, and **Next Frame** from **DeckSquire** or the standalone **Unity** category. The controls work in the background with one Editor open. With several projects open, they target the focused Editor. [Unity setup guide](unity/README.md)
 
 ## Troubleshooting
 
