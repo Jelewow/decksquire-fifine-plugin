@@ -1,21 +1,50 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
 namespace FifineTools.Battery
 {
+    internal sealed class WindowsBatteryDevice
+    {
+        internal readonly string Id;
+        internal readonly string Name;
+        internal readonly int Percent;
+        internal readonly bool SharedInput;
+
+        internal WindowsBatteryDevice(Guid id, string name, int percent, bool sharedInput)
+        {
+            Id = id.ToString("N");
+            Name = name;
+            Percent = percent;
+            SharedInput = sharedInput;
+        }
+    }
+
     internal static class WindowsDevices
     {
         private const uint BufferTooSmall = 0x1a;
-        private const uint PresentEnumerator = 0x101;
+        private const uint Present = 0x100;
+        private const uint EnumeratorFilter = 0x01;
+        private const uint ClassFilter = 0x200;
         private const uint PresentInterfaces = 0;
         private const uint Disconnected = 0x02000000;
         private const uint ByteProperty = 0x03;
+        private const uint UInt32Property = 0x07;
+        private const uint GuidProperty = 0x0d;
         private const uint StringProperty = 0x12;
+        private const string MouseClass = "{4D36E96F-E325-11CE-BFC1-08002BE10318}";
+        private const string KeyboardClass = "{4D36E96B-E325-11CE-BFC1-08002BE10318}";
+        private static readonly Guid SystemContainer = new Guid("00000000-0000-0000-ffff-ffffffffffff");
 
         private static readonly DevicePropertyKey BluetoothBattery =
             new DevicePropertyKey("104ea319-6ee2-4701-bd47-8ddbf425bbe5", 2);
+        private static readonly DevicePropertyKey? BatteryLife = PropertyKey("System.Devices.BatteryLife");
+        private static readonly DevicePropertyKey ContainerId =
+            new DevicePropertyKey("8c7ed206-3f8a-4827-b3ab-ae9e1faefc6c", 2);
+        private static readonly DevicePropertyKey BusName =
+            new DevicePropertyKey("540b947e-8b40-45bc-a8a2-6a0b894cbda2", 4);
         private static readonly DevicePropertyKey FriendlyName =
             new DevicePropertyKey("a45c254e-df1c-4efd-8020-67d146a850e0", 14);
         private static readonly DevicePropertyKey DisplayName =
@@ -50,13 +79,10 @@ namespace FifineTools.Battery
         {
             foreach (string enumerator in new[] { "BTHLE", "BTHENUM" })
             {
-                foreach (string id in DeviceIds(enumerator))
+                foreach (string id in DeviceIds(enumerator, Present | EnumeratorFilter))
                 {
                     uint device;
-                    uint status;
-                    uint problem;
-                    if (CM_Locate_DevNodeW(out device, id, 0) != 0 ||
-                        CM_Get_DevNode_Status(out status, out problem, device, 0) != 0 || (status & Disconnected) != 0)
+                    if (!TryConnectedDevice(id, out device))
                     {
                         continue;
                     }
@@ -67,31 +93,119 @@ namespace FifineTools.Battery
                         continue;
                     }
 
-                    var value = new byte[1];
-                    var property = BluetoothBattery;
-                    uint size = 1;
-                    uint type;
-                    if (CM_Get_DevNode_PropertyW(device, ref property, out type, value, ref size, 0) == 0 &&
-                        type == ByteProperty && size == 1 && value[0] <= 100)
-                    {
-                        return value[0];
-                    }
+                    int? level = ReadPercent(device, BluetoothBattery);
+                    if (level.HasValue) return level;
                 }
             }
             return null;
         }
 
-        private static IEnumerable<string> DeviceIds(string enumerator)
+        internal static List<WindowsBatteryDevice> ReadInputBatteries(BatteryDevice kind)
+        {
+            bool mouse = kind == BatteryDevice.Mouse;
+            HashSet<Guid> containers = InputContainers(mouse ? MouseClass : KeyboardClass);
+            if (containers.Count == 0) return new List<WindowsBatteryDevice>();
+
+            HashSet<Guid> shared = InputContainers(mouse ? KeyboardClass : MouseClass);
+            var readings = new Dictionary<Guid, WindowsBatteryDevice>();
+            foreach (string id in DeviceIds(null, Present))
+            {
+                uint device;
+                Guid container;
+                if (!TryConnectedDevice(id, out device) || !TryContainer(device, out container) ||
+                    !containers.Contains(container))
+                {
+                    continue;
+                }
+
+                int? percent = BatteryLife.HasValue ? ReadPercent(device, BatteryLife.Value) : null;
+                percent = percent ?? ReadPercent(device, BluetoothBattery);
+                if (!percent.HasValue) continue;
+
+                string name = ReadName(device, FriendlyName) ?? ReadName(device, BusName) ??
+                    ReadName(device, DisplayName);
+                if (!readings.ContainsKey(container) || !string.IsNullOrWhiteSpace(name))
+                {
+                    readings[container] = new WindowsBatteryDevice(container,
+                        string.IsNullOrWhiteSpace(name) ? (mouse ? "Мышь" : "Клавиатура") : name,
+                        percent.Value, shared.Contains(container));
+                }
+            }
+            return readings.Values.OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase)
+                .ThenBy(device => device.Id, StringComparer.Ordinal).ToList();
+        }
+
+        private static HashSet<Guid> InputContainers(string classId)
+        {
+            var containers = new HashSet<Guid>();
+            foreach (string id in DeviceIds(classId, Present | ClassFilter))
+            {
+                uint device;
+                Guid container;
+                if (TryConnectedDevice(id, out device) && TryContainer(device, out container))
+                {
+                    containers.Add(container);
+                }
+            }
+            return containers;
+        }
+
+        private static bool TryContainer(uint device, out Guid container)
+        {
+            var bytes = new byte[16];
+            uint size = (uint)bytes.Length;
+            uint type;
+            var key = ContainerId;
+            container = Guid.Empty;
+            if (CM_Get_DevNode_PropertyW(device, ref key, out type, bytes, ref size, 0) != 0 ||
+                type != GuidProperty || size != bytes.Length)
+            {
+                return false;
+            }
+            container = new Guid(bytes);
+            return container != Guid.Empty && container != SystemContainer;
+        }
+
+        private static int? ReadPercent(uint device, DevicePropertyKey key)
+        {
+            var bytes = new byte[4];
+            uint size = (uint)bytes.Length;
+            uint type;
+            if (CM_Get_DevNode_PropertyW(device, ref key, out type, bytes, ref size, 0) != 0)
+            {
+                return null;
+            }
+            uint value = type == ByteProperty && size == 1 ? bytes[0] :
+                type == UInt32Property && size == 4 ? BitConverter.ToUInt32(bytes, 0) : uint.MaxValue;
+            return value <= 100 ? (int)value : (int?)null;
+        }
+
+        private static DevicePropertyKey? PropertyKey(string name)
+        {
+            DevicePropertyKey key;
+            return PSGetPropertyKeyFromName(name, out key) >= 0 ? key : (DevicePropertyKey?)null;
+        }
+
+        private static bool TryConnectedDevice(string id, out uint device)
+        {
+            uint status;
+            uint problem;
+            return CM_Locate_DevNodeW(out device, id, 0) == 0 &&
+                CM_Get_DevNode_Status(out status, out problem, device, 0) == 0 &&
+                problem == 0 && (status & Disconnected) == 0;
+        }
+
+        private static IEnumerable<string> DeviceIds(string filter, uint flags)
         {
             for (int attempt = 0; attempt < 2; attempt++)
             {
                 uint length;
-                if (CM_Get_Device_ID_List_SizeW(out length, enumerator, PresentEnumerator) != 0 || length <= 1)
+                if (CM_Get_Device_ID_List_SizeW(out length, filter, flags) != 0 || length <= 1)
                 {
                     break;
                 }
                 var list = new char[length];
-                uint result = CM_Get_Device_ID_ListW(enumerator, list, length, PresentEnumerator);
+                uint result = CM_Get_Device_ID_ListW(filter, list, length, flags);
                 if (result == 0)
                 {
                     return ReadMultiString(list);
@@ -157,5 +271,8 @@ namespace FifineTools.Battery
         [DllImport("cfgmgr32.dll", ExactSpelling = true)]
         private static extern uint CM_Get_DevNode_PropertyW(uint device, ref DevicePropertyKey property, out uint type,
             [Out] byte[] buffer, ref uint bytes, uint flags);
+
+        [DllImport("propsys.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern int PSGetPropertyKeyFromName(string name, out DevicePropertyKey key);
     }
 }

@@ -37,6 +37,9 @@ $executable = Join-Path $package $manifest.CodePath
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'src') -File -Filter '*.cs' | Select-Object -ExpandProperty FullName)
 $archiveContents = @($package)
 $references = @('/r:System.Web.Extensions.dll')
+if ($Plugin -ne 'Unity') {
+    $references += '/r:System.Drawing.dll'
+}
 if ($Plugin -ne 'Microphone') {
     $sources += Join-Path $PSScriptRoot 'src\StreamDockConnection.cs'
 }
@@ -46,7 +49,6 @@ if ($Plugin -eq 'Unity') {
     $archiveContents += $editorPackage
     $archiveContents += Join-Path $sourceRoot 'README.md'
 } elseif ($Plugin -eq 'Battery') {
-    $references += '/r:System.Drawing.dll'
     $archiveContents += Join-Path $sourceRoot 'README.md'
 }
 
@@ -57,6 +59,9 @@ if ($LASTEXITCODE -ne 0) {
 
 Copy-Item -LiteralPath $manifestPath -Destination $package -Force
 Copy-Item -LiteralPath (Join-Path $pluginSource 'images') -Destination $package -Recurse -Force
+if ($manifest.Actions | Where-Object PropertyInspectorPath) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'inspector') -Destination $package -Recurse -Force
+}
 
 $archive = Join-Path $dist "$archiveName-$($manifest.Version).zip"
 Compress-Archive -LiteralPath $archiveContents -DestinationPath $archive -Force

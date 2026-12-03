@@ -78,6 +78,17 @@ namespace FifineTools
             return socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
         }
 
+        internal Task SendToInspectorAsync(DockEvent message, object payload)
+        {
+            return SendAsync(new
+            {
+                @event = "sendToPropertyInspector",
+                action = message.Action,
+                context = message.Context,
+                payload
+            });
+        }
+
         internal async Task<DockEvent> ReceiveAsync()
         {
             while (true)
@@ -104,7 +115,10 @@ namespace FifineTools
 
                 if (fields != null)
                 {
-                    return new DockEvent(GetString(fields, "event"), GetString(fields, "action"), GetString(fields, "context"));
+                    object payload;
+                    fields.TryGetValue("payload", out payload);
+                    return new DockEvent(GetString(fields, "event"), GetString(fields, "action"),
+                        GetString(fields, "context"), payload as Dictionary<string, object>);
                 }
             }
         }
@@ -153,12 +167,33 @@ namespace FifineTools
         internal readonly string Name;
         internal readonly string Action;
         internal readonly string Context;
+        private readonly Dictionary<string, object> payload;
 
-        internal DockEvent(string name, string action, string context)
+        internal DockEvent(string name, string action, string context, Dictionary<string, object> payload)
         {
             Name = name;
             Action = action;
             Context = context;
+            this.payload = payload;
+        }
+
+        internal string Setting(string key)
+        {
+            object settings;
+            return payload != null && payload.TryGetValue("settings", out settings)
+                ? ReadString(settings as Dictionary<string, object>, key)
+                : null;
+        }
+
+        internal string Data(string key)
+        {
+            return ReadString(payload, key);
+        }
+
+        private static string ReadString(Dictionary<string, object> fields, string key)
+        {
+            object value;
+            return fields != null && fields.TryGetValue(key, out value) ? value as string : null;
         }
     }
 }
