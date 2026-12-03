@@ -109,12 +109,6 @@ namespace FifineTools.Battery
                         await connection.SendToInspectorAsync(message, new { devices });
                     }
                     break;
-                case "keyDown":
-                    if (keys.ContainsKey(message.Context))
-                    {
-                        await RefreshAsync(device);
-                    }
-                    break;
                 case "willDisappear":
                     keys.Remove(message.Context);
                     break;

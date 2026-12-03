@@ -11,7 +11,7 @@ Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microph
 <img src="docs/images/keyboard-battery.png" width="72" alt="Keyboard battery">
 <img src="unity/plugin/images/play.png" width="72" alt="Unity Play Mode">
 
-[Quick start](#quick-start) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity](#unity-editor)
+[Download](https://github.com/Jelewow/fifine-d6-control-deck-tools/releases/latest) · [Quick start](#quick-start) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity](#unity-editor)
 
 </div>
 
@@ -27,7 +27,7 @@ Windows plugins for the FIFINE D6. Switch audio outputs, mute the system microph
 
 You need a FIFINE D6, Windows 10 or 11, and FIFINE Control Deck 3.10.201.0506 or later. Unity controls also require Unity 6.
 
-Build the plugins you want from the repository root. The build uses the .NET Framework compiler included with Windows.
+Download the ZIP for each plugin you want from [GitHub Releases](https://github.com/Jelewow/fifine-d6-control-deck-tools/releases/latest). To build from source, run the matching commands from the repository root. The build uses the .NET Framework compiler included with Windows.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1
@@ -35,15 +35,16 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugi
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugin Unity
 ```
 
-1. Fully exit Control Deck from the system tray.
-2. Copy the folders you built from `dist` into `%APPDATA%\HotSpot\StreamDock\plugins`. Each build also creates a ZIP for distribution.
-3. Reopen Control Deck and drag the actions you want onto the D6. Select a key on the layout to open its settings. [Stream Dock SDK installation guide](https://sdk.key123.vip/en/guide/get-started.html)
+1. Extract each downloaded ZIP. If you built from source, use the plugin folders in `dist`.
+2. Fully exit Control Deck from the system tray.
+3. Copy the plugin folders into `%APPDATA%\HotSpot\StreamDock\plugins`.
+4. Reopen Control Deck and drag the actions you want onto the D6. Select a key on the layout to open its settings. [Stream Dock SDK installation guide](https://sdk.key123.vip/en/guide/get-started.html)
 
-| Build | Plugin folder |
+| Plugin | Plugin folder |
 | --- | --- |
-| Default | `local.fifine.micmute.sdPlugin` |
-| `-Plugin Battery` | `local.fifine.battery.sdPlugin` |
-| `-Plugin Unity` | `local.fifine.unitycontrols.sdPlugin` |
+| Windows | `local.fifine.micmute.sdPlugin` |
+| Device Batteries | `local.fifine.battery.sdPlugin` |
+| Unity | `local.fifine.unitycontrols.sdPlugin` |
 
 ## Windows controls
 
@@ -52,6 +53,8 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\build.ps1 -Plugi
 1. Add **Audio Output** from the **Windows** category, then select that key in Control Deck.
 2. Choose two different Windows devices under **First output** and **Second output**.
 3. Click **Save**. Use **Refresh list** after connecting another output.
+
+![Audio Output settings in Control Deck with two selected Windows playback devices](docs/images/control-deck-audio-output.png)
 
 For example, set the first output to your speakers and the second to your headphones. Press the D6 key to switch between them. The key draws the active device's name from Windows and follows changes made in Windows Settings. If another output is active, the key selects the first available device from the chosen pair.
 
@@ -64,17 +67,20 @@ The key changes the default output for both regular audio and communications. In
 
 ## Battery indicators
 
-Add **Mouse Battery** or **Keyboard Battery** from **Device Batteries**. Open the key settings and choose **Automatic** or a specific device. The device list includes peripherals that are currently reporting a battery percentage to Windows.
+Add **Mouse Battery** or **Keyboard Battery** from **Device Batteries**. Open the key settings and choose **Automatic** or a specific device.
 
-The keys refresh about once a minute while visible. Press a key to refresh immediately. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known percentage, and **NO DATA** means no reading is available.
+![Mouse Battery settings in Control Deck with automatic device selection](docs/images/control-deck-mouse-battery.png)
+
+The keys get a reading when they appear or when you select a different device, then refresh about once a minute while visible. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known percentage, and **NO DATA** means no reading is available.
+
+Battery indicators work with mice and keyboards that report a battery percentage to Windows, regardless of brand. Support depends on what the device or its driver reports over the current connection.
 
 | Connection | How readings are obtained |
 | --- | --- |
 | Bluetooth | Windows battery properties for devices that expose battery data. |
-| USB or 2.4 GHz receiver | A compatible Windows battery report or a dedicated reader for the device. |
-| I/O Aurora and Keychron Q1 HE | Built-in readers for their supported USB and 2.4 GHz modes. Q1 HE wired and 2.4 GHz readings require compatible firmware. |
+| USB or 2.4 GHz receiver | Windows battery properties when the driver exposes them, or a built-in reader for the model. |
 
-See the [battery guide](battery/README.md) for model details and firmware requirements.
+We tested the battery indicators on the **I/O Aurora** and **Keychron Q1 HE**. Both have dedicated readers for USB and 2.4 GHz. The Q1 HE requires compatible firmware for those modes. [Battery guide](battery/README.md)
 
 ## Unity Editor
 
@@ -83,7 +89,7 @@ The Unity build bundles the D6 plugin and a local Editor package. Add `unity/pac
 ## Troubleshooting
 
 - **An audio output is missing.** Check that it is enabled in **Windows Settings → System → Sound**, then refresh the list on the D6 key.
-- **A battery key shows a cached reading.** Wake the peripheral and press the key to read again. Battery reporting can vary with the connection used for the same device.
+- **A battery key shows a cached reading.** Wake the peripheral and wait for the next automatic update. Battery reporting can vary with the connection used for the same device.
 - **Control Deck still shows an old version.** Exit it from the tray, replace the plugin folder with the new build, and reopen it.
 
 ## Project layout

@@ -2,7 +2,7 @@
   "Author": "FIFINE Tools contributors",
   "Name": "Device Batteries",
   "Description": "Show the battery levels of supported mice and keyboards on separate keys.",
-  "Version": "1.2.1",
+  "Version": "1.2.2",
   "SDKVersion": 1,
   "CodePath": "BatteryIndicators.exe",
   "Icon": "images/plugin.png",
@@ -21,7 +21,7 @@
     {
       "UUID": "local.fifine.battery.aurora",
       "Name": "Mouse Battery",
-      "Tooltip": "Show the selected mouse battery level. Press to refresh.",
+      "Tooltip": "Show the selected mouse battery level. Updates about once a minute.",
       "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/mouse.png",
       "Controllers": ["Keypad"],
@@ -32,7 +32,7 @@
     {
       "UUID": "local.fifine.battery.keychron",
       "Name": "Keyboard Battery",
-      "Tooltip": "Show the selected keyboard battery level. Press to refresh.",
+      "Tooltip": "Show the selected keyboard battery level. Updates about once a minute.",
       "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/keyboard.png",
       "Controllers": ["Keypad"],
