@@ -1,14 +1,20 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 
 namespace FifineMicMute
 {
-    internal enum PlaybackState
+    internal sealed class PlaybackEndpoint
     {
-        Unavailable,
-        Other,
-        Simgot,
-        Redmi
+        public string Id { get; private set; }
+        public string Name { get; private set; }
+
+        internal PlaybackEndpoint(string id, string name)
+        {
+            Id = id;
+            Name = name;
+        }
     }
 
     internal sealed class WindowsPlayback
@@ -22,44 +28,88 @@ namespace FifineMicMute
             Id = 14
         };
 
-        internal PlaybackState Read()
+        internal PlaybackEndpoint Read()
         {
-            return AccessPlayback(false);
+            return WithEnumerator<PlaybackEndpoint>(ReadDefault);
         }
 
-        internal PlaybackState Toggle()
+        internal PlaybackEndpoint Toggle(string firstId, string secondId)
         {
-            return AccessPlayback(true);
+            return WithEnumerator(enumerator =>
+            {
+                PlaybackEndpoint current = ReadDefault(enumerator);
+                List<PlaybackEndpoint> endpoints = ReadEndpoints(enumerator);
+                if (string.IsNullOrEmpty(firstId) && string.IsNullOrEmpty(secondId))
+                {
+                    // Older profiles saved no settings for their SIMGOT/Redmi switch.
+                    firstId = LegacyId(endpoints, "SIMGOT");
+                    secondId = LegacyId(endpoints, "Redmi 电脑音箱");
+                }
+
+                string currentId = current == null ? null : current.Id;
+                string targetId = SelectTarget(endpoints, currentId, firstId, secondId);
+                if (!string.IsNullOrEmpty(targetId) && !SameId(currentId, targetId))
+                {
+                    SetDefault(enumerator, targetId);
+                    return ReadDefault(enumerator);
+                }
+                return current;
+            });
         }
 
-        private static PlaybackState AccessPlayback(bool toggle)
+        internal List<PlaybackEndpoint> List()
+        {
+            return WithEnumerator<List<PlaybackEndpoint>>(ReadEndpoints) ?? new List<PlaybackEndpoint>();
+        }
+
+        internal static string LegacyId(IEnumerable<PlaybackEndpoint> endpoints, string model)
+        {
+            PlaybackEndpoint match = endpoints.FirstOrDefault(device =>
+                device.Name.IndexOf(model, StringComparison.OrdinalIgnoreCase) >= 0);
+            return match == null ? null : match.Id;
+        }
+
+        internal static string SelectTarget(IEnumerable<PlaybackEndpoint> endpoints, string currentId,
+            string firstId, string secondId)
+        {
+            if (SameId(firstId, secondId))
+            {
+                return null;
+            }
+
+            var available = new HashSet<string>(endpoints.Select(device => device.Id), StringComparer.OrdinalIgnoreCase);
+            if (currentId != null && SameId(currentId, firstId))
+            {
+                return available.Contains(secondId) ? secondId : null;
+            }
+            if (currentId != null && SameId(currentId, secondId))
+            {
+                return available.Contains(firstId) ? firstId : null;
+            }
+
+            return available.Contains(firstId) ? firstId : available.Contains(secondId) ? secondId : null;
+        }
+
+        private static bool SameId(string left, string right)
+        {
+            return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static T WithEnumerator<T>(Func<IMMDeviceEnumerator, T> action) where T : class
         {
             IMMDeviceEnumerator enumerator = null;
             try
             {
                 enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
-                string currentId;
-                PlaybackState current = ReadDefault(enumerator, out currentId);
-                if (!toggle)
-                {
-                    return current;
-                }
-
-                string targetId = FindTarget(enumerator, current);
-                if (targetId != null && !string.Equals(targetId, currentId, StringComparison.OrdinalIgnoreCase))
-                {
-                    SetDefault(enumerator, targetId);
-                    return ReadDefault(enumerator, out currentId);
-                }
-                return current;
+                return action(enumerator);
             }
             catch (COMException)
             {
-                return PlaybackState.Unavailable;
+                return null;
             }
             catch (UnauthorizedAccessException)
             {
-                return PlaybackState.Unavailable;
+                return null;
             }
             finally
             {
@@ -67,18 +117,13 @@ namespace FifineMicMute
             }
         }
 
-        private static PlaybackState ReadDefault(IMMDeviceEnumerator enumerator, out string id)
+        private static PlaybackEndpoint ReadDefault(IMMDeviceEnumerator enumerator)
         {
-            id = null;
             IMMDevice endpoint = null;
             try
             {
-                if (enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia, out endpoint) < 0)
-                {
-                    return PlaybackState.Unavailable;
-                }
-                id = DeviceId(endpoint);
-                return Identify(DeviceName(endpoint));
+                return enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia, out endpoint) >= 0
+                    ? ReadEndpoint(endpoint) : null;
             }
             finally
             {
@@ -86,10 +131,9 @@ namespace FifineMicMute
             }
         }
 
-        private static string FindTarget(IMMDeviceEnumerator enumerator, PlaybackState current)
+        private static List<PlaybackEndpoint> ReadEndpoints(IMMDeviceEnumerator enumerator)
         {
-            string simgot = null;
-            string redmi = null;
+            var devices = new List<PlaybackEndpoint>();
             IMMDeviceCollection endpoints = null;
             try
             {
@@ -97,27 +141,17 @@ namespace FifineMicMute
                 if (enumerator.EnumAudioEndpoints(DataFlow.Render, ActiveEndpoints, out endpoints) < 0 ||
                     endpoints.GetCount(out count) < 0)
                 {
-                    return null;
+                    return devices;
                 }
-
-                for (uint index = 0; index < count && (simgot == null || redmi == null); index++)
+                for (uint index = 0; index < count; index++)
                 {
                     IMMDevice endpoint = null;
                     try
                     {
-                        if (endpoints.Item(index, out endpoint) < 0)
+                        if (endpoints.Item(index, out endpoint) >= 0)
                         {
-                            continue;
-                        }
-
-                        PlaybackState match = Identify(DeviceName(endpoint));
-                        if (match == PlaybackState.Simgot && simgot == null)
-                        {
-                            simgot = DeviceId(endpoint);
-                        }
-                        else if (match == PlaybackState.Redmi && redmi == null)
-                        {
-                            redmi = DeviceId(endpoint);
+                            PlaybackEndpoint device = ReadEndpoint(endpoint);
+                            if (device != null) devices.Add(device);
                         }
                     }
                     finally
@@ -130,31 +164,17 @@ namespace FifineMicMute
             {
                 if (endpoints != null) Marshal.ReleaseComObject(endpoints);
             }
-
-            switch (current)
-            {
-                case PlaybackState.Simgot: return redmi;
-                case PlaybackState.Redmi: return simgot;
-                default: return simgot ?? redmi;
-            }
+            return devices;
         }
 
-        private static PlaybackState Identify(string deviceName)
+        private static PlaybackEndpoint ReadEndpoint(IMMDevice endpoint)
         {
-            if (string.IsNullOrEmpty(deviceName))
-            {
-                return PlaybackState.Unavailable;
-            }
-            if (deviceName.IndexOf("SIMGOT", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return PlaybackState.Simgot;
-            }
-            if (deviceName.IndexOf("Redmi 电脑音箱", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return PlaybackState.Redmi;
-            }
-            return PlaybackState.Other;
+            string id = DeviceId(endpoint);
+            string name = DeviceName(endpoint);
+            return string.IsNullOrEmpty(id) ? null : new PlaybackEndpoint(id,
+                string.IsNullOrWhiteSpace(name) ? "Устройство вывода" : name);
         }
+
 
         private static string DeviceId(IMMDevice endpoint)
         {

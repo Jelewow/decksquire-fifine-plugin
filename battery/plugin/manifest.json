@@ -1,8 +1,8 @@
 {
   "Author": "FIFINE Tools contributors",
   "Name": "Заряд устройств",
-  "Description": "Показывает заряд I/O Aurora и Keychron Q1 HE на отдельных кнопках.",
-  "Version": "1.1.0",
+  "Description": "Показывает заряд совместимых мышей и клавиатур на отдельных кнопках.",
+  "Version": "1.2.0",
   "SDKVersion": 1,
   "CodePath": "BatteryIndicators.exe",
   "Icon": "images/plugin.png",
@@ -21,7 +21,8 @@
     {
       "UUID": "local.fifine.battery.aurora",
       "Name": "Заряд мыши",
-      "Tooltip": "Показывает заряд I/O Aurora. Нажатие обновляет показание.",
+      "Tooltip": "Показывает заряд выбранной мыши. Нажатие обновляет показание.",
+      "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/mouse.png",
       "Controllers": ["Keypad"],
       "SupportedInMultiActions": false,
@@ -31,7 +32,8 @@
     {
       "UUID": "local.fifine.battery.keychron",
       "Name": "Заряд клавиатуры",
-      "Tooltip": "Показывает заряд Keychron Q1 HE. Нажатие обновляет показание.",
+      "Tooltip": "Показывает заряд выбранной клавиатуры. Нажатие обновляет показание.",
+      "PropertyInspectorPath": "inspector/index.html",
       "Icon": "images/keyboard.png",
       "Controllers": ["Keypad"],
       "SupportedInMultiActions": false,

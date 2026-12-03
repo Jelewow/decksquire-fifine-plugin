@@ -18,10 +18,14 @@ namespace FifineMicMute
         private readonly IMicrophone microphone;
         private readonly WindowsPlayback playback;
         private readonly Dictionary<MicrophoneState, string> microphoneImages;
-        private readonly Dictionary<PlaybackState, string> playbackImages;
+        private readonly string playbackUnavailableImage;
+        private readonly string simgotImage;
+        private readonly string redmiImage;
         private readonly string capsLockOnImage;
         private readonly string capsLockOffImage;
         private readonly Dictionary<string, VisibleKey> visibleKeys = new Dictionary<string, VisibleKey>();
+        private string displayedPlaybackName;
+        private string displayedPlaybackImage;
 
         internal DockPlugin(StreamDockConnection connection, IMicrophone microphone, WindowsPlayback playback,
             string pluginDirectory)
@@ -36,13 +40,9 @@ namespace FifineMicMute
                 { MicrophoneState.Unmuted, LoadImage(imageDirectory, "unmuted.png") },
                 { MicrophoneState.Muted, LoadImage(imageDirectory, "muted.png") }
             };
-            playbackImages = new Dictionary<PlaybackState, string>
-            {
-                { PlaybackState.Unavailable, LoadImage(imageDirectory, "output-unavailable.png") },
-                { PlaybackState.Other, LoadImage(imageDirectory, "output-other.png") },
-                { PlaybackState.Simgot, LoadImage(imageDirectory, "output-simgot.png") },
-                { PlaybackState.Redmi, LoadImage(imageDirectory, "output-redmi.png") }
-            };
+            playbackUnavailableImage = LoadImage(imageDirectory, "output-unavailable.png");
+            simgotImage = LoadImage(imageDirectory, "output-simgot.png");
+            redmiImage = LoadImage(imageDirectory, "output-redmi.png");
             capsLockOnImage = LoadImage(imageDirectory, "caps-lock-on.png");
             capsLockOffImage = LoadImage(imageDirectory, "caps-lock-off.png");
         }
@@ -94,11 +94,37 @@ namespace FifineMicMute
             switch (message.Name)
             {
                 case "willAppear":
-                    visibleKeys[context] = new VisibleKey(message.Action);
+                    visibleKeys[context] = new VisibleKey(message);
                     await UpdateAsync(message.Action);
                     break;
                 case "keyDown":
-                    await UpdateAsync(message.Action, toggle: message.Action != CapsLockAction);
+                    VisibleKey key;
+                    if (visibleKeys.TryGetValue(context, out key) && key.Action == message.Action)
+                    {
+                        await UpdateAsync(message.Action, key);
+                    }
+                    break;
+                case "didReceiveSettings":
+                    if (visibleKeys.TryGetValue(context, out key) && key.Action == PlaybackAction &&
+                        message.Action == PlaybackAction)
+                    {
+                        key.ApplySettings(message);
+                    }
+                    break;
+                case "sendToPlugin":
+                    if (message.Action == PlaybackAction && message.Data("request") == "devices")
+                    {
+                        List<PlaybackEndpoint> endpoints = playback.List();
+                        await connection.SendToInspectorAsync(message, new
+                        {
+                            devices = endpoints.Select(device => new { id = device.Id, name = device.Name }).ToArray(),
+                            defaults = new
+                            {
+                                firstOutputId = WindowsPlayback.LegacyId(endpoints, "SIMGOT"),
+                                secondOutputId = WindowsPlayback.LegacyId(endpoints, "Redmi 电脑音箱")
+                            }
+                        });
+                    }
                     break;
                 case "willDisappear":
                     visibleKeys.Remove(context);
@@ -106,16 +132,17 @@ namespace FifineMicMute
             }
         }
 
-        private async Task UpdateAsync(string action, bool toggle = false)
+        private async Task UpdateAsync(string action, VisibleKey pressed = null)
         {
             string image;
             switch (action)
             {
                 case MicrophoneAction:
-                    image = microphoneImages[toggle ? microphone.Toggle() : microphone.Read()];
+                    image = microphoneImages[pressed != null ? microphone.Toggle() : microphone.Read()];
                     break;
                 case PlaybackAction:
-                    image = playbackImages[toggle ? playback.Toggle() : playback.Read()];
+                    image = PlaybackImage(pressed == null
+                        ? playback.Read() : playback.Toggle(pressed.FirstOutputId, pressed.SecondOutputId));
                     break;
                 case CapsLockAction:
                     image = WindowsCapsLock.IsEnabled() ? capsLockOnImage : capsLockOffImage;
@@ -141,6 +168,21 @@ namespace FifineMicMute
             }
         }
 
+        private string PlaybackImage(PlaybackEndpoint current)
+        {
+            if (current == null) return playbackUnavailableImage;
+            if (current.Name.IndexOf("SIMGOT", StringComparison.OrdinalIgnoreCase) >= 0) return simgotImage;
+            if (current.Name.IndexOf("Redmi 电脑音箱", StringComparison.OrdinalIgnoreCase) >= 0) return redmiImage;
+
+            if (!string.Equals(displayedPlaybackName, current.Name, StringComparison.Ordinal))
+            {
+                displayedPlaybackImage = "data:image/png;base64," +
+                    Convert.ToBase64String(PlaybackIcon.Render(current.Name));
+                displayedPlaybackName = current.Name;
+            }
+            return displayedPlaybackImage;
+        }
+
         private static string LoadImage(string imageDirectory, string filename)
         {
             byte[] bytes = File.ReadAllBytes(Path.Combine(imageDirectory, filename));
@@ -151,10 +193,19 @@ namespace FifineMicMute
         {
             internal readonly string Action;
             internal string LastImage;
+            internal string FirstOutputId;
+            internal string SecondOutputId;
 
-            internal VisibleKey(string action)
+            internal VisibleKey(DockEvent message)
             {
-                Action = action;
+                Action = message.Action;
+                ApplySettings(message);
+            }
+
+            internal void ApplySettings(DockEvent message)
+            {
+                FirstOutputId = message.Setting("firstOutputId");
+                SecondOutputId = message.Setting("secondOutputId");
             }
         }
     }

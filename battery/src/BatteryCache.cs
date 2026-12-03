@@ -13,12 +13,12 @@ namespace FifineTools.Battery
             this.directory = directory;
         }
 
-        internal int? Read(BatteryDevice device)
+        internal int? Read(string sourceId)
         {
             try
             {
                 int value;
-                if (int.TryParse(File.ReadAllText(CachePath(device)), NumberStyles.None, CultureInfo.InvariantCulture, out value) &&
+                if (int.TryParse(File.ReadAllText(CachePath(sourceId)), NumberStyles.None, CultureInfo.InvariantCulture, out value) &&
                     value <= 100)
                 {
                     return value;
@@ -29,12 +29,12 @@ namespace FifineTools.Battery
             return null;
         }
 
-        internal void Save(BatteryDevice device, int percent)
+        internal void Save(string sourceId, int percent)
         {
             try
             {
                 Directory.CreateDirectory(directory);
-                string path = CachePath(device);
+                string path = CachePath(sourceId);
                 string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
@@ -57,9 +57,9 @@ namespace FifineTools.Battery
             catch (UnauthorizedAccessException) { }
         }
 
-        private string CachePath(BatteryDevice device)
+        private string CachePath(string sourceId)
         {
-            return Path.Combine(directory, device == BatteryDevice.Mouse ? "aurora.txt" : "keychron-q1-he.txt");
+            return Path.Combine(directory, sourceId + ".txt");
         }
     }
 }
