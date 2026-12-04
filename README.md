@@ -6,7 +6,7 @@
 
 Eight actions for the FIFINE AmpliGame D6 on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
-[Quick start](#quick-start) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
+[DeckSquire on Space](https://space.mirabox.net/product/20261204000419?lang=en) · [Quick start](#quick-start) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
 
 </div>
 
@@ -25,6 +25,10 @@ Eight actions for the FIFINE AmpliGame D6 on Windows. Switch audio outputs, mute
 You need a FIFINE AmpliGame D6, Windows 10 or 11, and FIFINE Control Deck 3.10.201.0506 or later. Unity controls also require Unity 6.
 
 ### Install DeckSquire
+
+To get DeckSquire through the MiraBox Space web marketplace, open the listing and select **Get**. [DeckSquire on Space](https://space.mirabox.net/product/20261204000419?lang=en)
+
+For manual installation, follow these steps.
 
 1. Download the [DeckSquire 1.4.0 installer](https://raw.githubusercontent.com/Jelewow/decksquire-fifine-plugin/main/docs/space/1.4.0/local.fifine.micmute.sdPlugin) and open it with Control Deck.
 2. Drag the actions you want from **DeckSquire** onto your D6. Select a key in the layout to open its settings.
