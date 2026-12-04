@@ -6,7 +6,12 @@
 
 Eight actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock controllers on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
-[DeckSquire on Space](https://space.mirabox.net/product/20261204000419?lang=en) · [Quick start](#quick-start) · [Device compatibility](#device-compatibility) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
+[![Get DeckSquire on MiraBox Space](https://img.shields.io/badge/MiraBox%20Space-Get%20DeckSquire-5060C7?style=flat&labelColor=30363D)](https://space.mirabox.net/product/20261204000419?lang=en)
+[![FIFINE AmpliGame D6 compatibility](https://img.shields.io/badge/FIFINE-AmpliGame%20D6-287A7C?style=flat&labelColor=30363D)](#device-compatibility)
+[![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat&labelColor=30363D)](#quick-start)
+[![Unity 6 Editor controls](https://img.shields.io/badge/Unity-6-545A69?style=flat&labelColor=30363D&logo=unity&logoColor=white)](#unity-editor)
+
+[Quick start](#quick-start) · [Device compatibility](#device-compatibility) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
 
 </div>
 
