@@ -115,6 +115,8 @@ We tested the battery indicators on the **I/O Aurora** and **Keychron Q1 HE**. B
 
 ## Unity Editor
 
+![DeckSquire Play Mode, Pause, and Next Frame keys with the Unity 6 setup panel](docs/space/assets/control-deck-unity.png)
+
 In each Unity 6 project, open **Package Manager → Add package from disk** and select `package.json` from the plugin you installed.
 
 - **DeckSquire** · `%APPDATA%\HotSpot\StreamDock\plugins\local.fifine.micmute.sdPlugin\unity-package\package.json`. The key settings also show this path.
