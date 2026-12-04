@@ -4,9 +4,9 @@
 
 # DeckSquire
 
-Eight actions for the FIFINE AmpliGame D6 on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
+Eight actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock controllers on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
-[DeckSquire on Space](https://space.mirabox.net/product/20261204000419?lang=en) · [Quick start](#quick-start) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
+[DeckSquire on Space](https://space.mirabox.net/product/20261204000419?lang=en) · [Quick start](#quick-start) · [Device compatibility](#device-compatibility) · [GitHub Packages](#github-packages) · [Audio settings](#audio-output) · [Battery support](#battery-indicators) · [Unity setup](#unity-editor)
 
 </div>
 
@@ -14,15 +14,23 @@ Eight actions for the FIFINE AmpliGame D6 on Windows. Switch audio outputs, mute
 
 ## Actions
 
-| Feature | D6 actions |
+| Feature | Keypad actions |
 | --- | --- |
 | **Windows** | Toggle the default microphone's mute state, switch between two chosen audio outputs, and see Caps Lock at a glance. |
 | **Device Batteries** | Track a keyboard and a mouse. Choose an individual device or use automatic selection. |
 | **Unity** | Enter or exit Play Mode, pause or resume, and advance a frame. |
 
+## Device compatibility
+
+DeckSquire runs on Windows 10 and 11 and uses MiraBox SDK keypad actions. The installer requires a compatible FIFINE Control Deck or MiraBox Stream Dock Windows build at version `3.10.201.0506` or later.
+
+- **FIFINE AmpliGame D6 Pro** is the model used to test the actions.
+- **MiraBox 293V3, XL, H1 Pro, 293S, N3, N4, and N4 Pro** are expected to work with Stream Dock `3.10.203` on Windows. MiraBox lists the corresponding device families for that release. [MiraBox software downloads](https://mirabox.net/pages/download)
+- **MiraBox M3, M18, N1, Mini, and MiniW** require a version check for the specific model. Use a Windows Stream Dock build that supports the device and meets the installer minimum. The `3.10.195.1021` Streamdock-Game build listed for the M18 is below that minimum. [Model-specific downloads](https://mirabox.net/pages/download)
+
 ## Quick start
 
-You need a FIFINE AmpliGame D6, Windows 10 or 11, and FIFINE Control Deck 3.10.201.0506 or later. Unity controls also require Unity 6.
+You need a [compatible controller](#device-compatibility) and its Windows software. Unity controls also require Unity 6.
 
 ### Install DeckSquire
 
@@ -31,7 +39,7 @@ To get DeckSquire through the MiraBox Space web marketplace, open the listing an
 For manual installation, follow these steps.
 
 1. Download the [DeckSquire 1.4.0 installer](https://raw.githubusercontent.com/Jelewow/decksquire-fifine-plugin/main/docs/space/1.4.0/local.fifine.micmute.sdPlugin) and open it with Control Deck.
-2. Drag the actions you want from **DeckSquire** onto your D6. Select a key in the layout to open its settings.
+2. Drag the actions you want from **DeckSquire** onto your controller. Select a key in the layout to open its settings.
 3. If you use the Unity actions, follow the [Unity Editor setup](#unity-editor) in each project.
 
 Existing microphone, audio output, and Caps Lock keys keep their settings. If you use the standalone battery or Unity plugins, reassign their keys from **DeckSquire** to use the combined plugin.
