@@ -10,7 +10,7 @@ Eight actions for the FIFINE AmpliGame D6 on Windows. Switch audio outputs, mute
 
 </div>
 
-![DeckSquire robot with the Windows controls, battery indicators, and Unity actions](docs/space/assets/decksquire-overview.png)
+![DeckSquire robot with microphone mute, audio output switching, and Caps Lock status](docs/space/assets/decksquire-overview.png)
 
 ## Actions
 
