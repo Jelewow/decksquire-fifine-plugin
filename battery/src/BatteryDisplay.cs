@@ -13,7 +13,11 @@ namespace FifineTools.Battery
         Critical,
         Low,
         Medium,
-        Full
+        Full,
+        OneBar,
+        TwoBars,
+        ThreeBars,
+        FourBars
     }
 
     internal struct BatteryReading

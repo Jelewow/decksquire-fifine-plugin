@@ -65,6 +65,13 @@ namespace FifineTools.Battery
             catch (UnauthorizedAccessException) { }
         }
 
+        internal void Remove(string sourceId)
+        {
+            try { File.Delete(CachePath(sourceId)); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
         private string CachePath(string sourceId)
         {
             return Path.Combine(directory, sourceId + ".txt");

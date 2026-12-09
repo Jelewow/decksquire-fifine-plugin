@@ -12,11 +12,14 @@ namespace FifineTools.Battery
         internal static byte[] Render(BatteryDevice device, BatteryDisplay display)
         {
             Color accent = Accent(display);
+            string level = display.Percent.HasValue
+                ? display.Percent.Value.ToString(CultureInfo.InvariantCulture) + "%"
+                : LevelText(display.Level);
             using (var bitmap = new Bitmap(128, 128))
             using (var graphics = Graphics.FromImage(bitmap))
             using (var border = new Pen(Color.FromArgb(115, accent), 2))
             using (var brush = new SolidBrush(accent))
-            using (var valueFont = new Font("Segoe UI", display.Level.HasValue ? 21 : 34, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var valueFont = new Font("Segoe UI", level.Length > 4 ? 21 : 34, FontStyle.Bold, GraphicsUnit.Pixel))
             using (var labelFont = new Font("Segoe UI", 14, FontStyle.Bold, GraphicsUnit.Pixel))
             using (var centered = new StringFormat
             {
@@ -38,9 +41,6 @@ namespace FifineTools.Battery
                 graphics.DrawPath(border, frame);
 
                 DrawDevice(graphics, device, accent);
-                string level = display.Percent.HasValue
-                    ? display.Percent.Value.ToString(CultureInfo.InvariantCulture) + "%"
-                    : display.Level.HasValue ? display.Level.Value.ToString().ToUpperInvariant() : "—";
                 graphics.DrawString(level, valueFont, brush, new RectangleF(5, 51, 118, 43), centered);
 
                 string label = display.LastKnown ? "CACHED" :
@@ -49,6 +49,19 @@ namespace FifineTools.Battery
                 graphics.DrawString(label, labelFont, brush, new RectangleF(5, 96, 118, 21), centered);
                 bitmap.Save(bytes, ImageFormat.Png);
                 return bytes.ToArray();
+            }
+        }
+
+        private static string LevelText(BatteryLevel? level)
+        {
+            switch (level)
+            {
+                case BatteryLevel.OneBar: return "1/4";
+                case BatteryLevel.TwoBars: return "2/4";
+                case BatteryLevel.ThreeBars: return "3/4";
+                case BatteryLevel.FourBars: return "4/4";
+                case null: return "—";
+                default: return level.Value.ToString().ToUpperInvariant();
             }
         }
 
@@ -111,7 +124,8 @@ namespace FifineTools.Battery
             {
                 return ColorTranslator.FromHtml("#FF9CA6");
             }
-            return ColorTranslator.FromHtml(display.Percent <= 30 || display.Level == BatteryLevel.Low ? "#FFDC9E" : "#A3F7C5");
+            return ColorTranslator.FromHtml(display.Percent <= 30 || display.Level == BatteryLevel.Low ||
+                display.Level == BatteryLevel.OneBar ? "#FFDC9E" : "#A3F7C5");
         }
     }
 }

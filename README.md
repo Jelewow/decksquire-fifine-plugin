@@ -119,6 +119,8 @@ The keys get a reading when they appear or when you select a different device, t
 
 Support depends on the battery data a device or its driver reports over the current connection. Gamepads can report a percentage or a level such as **LOW** or **FULL** through Windows Gaming Input or XInput. Some USB receivers expose the wireless gamepad to Windows as a wired controller without battery telemetry. [Gamepad battery reporting](https://learn.microsoft.com/en-us/windows/uwp/gaming/input-practices-for-games#get-the-state-of-the-battery)
 
+For the **Thunderobot G70** in Bluetooth XInput mode, the key reads the controller's KeyLinker charge gauge and displays **1/4** through **4/4**. [Battery guide](battery/README.md#devices-and-connections)
+
 | Connection | How readings are obtained |
 | --- | --- |
 | Bluetooth | Windows battery properties and supported Windows game controller reports. |

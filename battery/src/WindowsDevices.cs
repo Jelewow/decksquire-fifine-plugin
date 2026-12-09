@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -10,15 +11,18 @@ namespace FifineTools.Battery
     {
         internal readonly string Id;
         internal readonly string Name;
-        internal readonly BatteryReading Reading;
+        internal readonly BatteryReading? Reading;
         internal readonly bool SharedInput;
+        internal readonly bool KeyLinker;
 
-        internal WindowsBatteryDevice(string id, string name, BatteryReading reading, bool sharedInput = false)
+        internal WindowsBatteryDevice(string id, string name, BatteryReading? reading,
+            bool sharedInput = false, bool keyLinker = false)
         {
             Id = id;
             Name = name;
             Reading = reading;
             SharedInput = sharedInput;
+            KeyLinker = keyLinker;
         }
     }
 
@@ -140,12 +144,44 @@ namespace FifineTools.Battery
                 .ThenBy(device => device.Id, StringComparer.Ordinal).ToList();
         }
 
-        private static HashSet<Guid> GamepadContainers()
+        internal static ulong? ReadKeyLinkerAddress()
+        {
+            // The G70 exposes the legacy Xbox controller identity in Bluetooth XInput mode.
+            // Match through the Windows device container so a second controller cannot lend its battery reading.
+            var containers = GamepadContainers("VID_045E&PID_02FD");
+            if (containers.Count != 1) return null;
+
+            const string root = "BTHENUM\\DEV_";
+            const int addressLength = 12;
+            foreach (string id in DeviceIds("BTHENUM", Present | EnumeratorFilter))
+            {
+                if (!id.StartsWith(root + "98B6EA", StringComparison.OrdinalIgnoreCase) ||
+                    id.Length <= root.Length + addressLength || id[root.Length + addressLength] != '\\')
+                {
+                    continue;
+                }
+
+                uint device;
+                Guid container;
+                ulong address;
+                if (TryConnectedDevice(id, out device) && TryContainer(device, out container) &&
+                    containers.Contains(container) && ulong.TryParse(id.Substring(root.Length, addressLength),
+                        NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out address))
+                {
+                    return address;
+                }
+            }
+            return null;
+        }
+
+        private static HashSet<Guid> GamepadContainers(string hardwareId = null)
         {
             var containers = new HashSet<Guid>();
             var buffer = new byte[4096];
             foreach (string id in DeviceIds("HID", Present | EnumeratorFilter))
             {
+                if (hardwareId != null && id.IndexOf(hardwareId, StringComparison.OrdinalIgnoreCase) < 0) continue;
+
                 uint device;
                 if (!TryConnectedDevice(id, out device)) continue;
 

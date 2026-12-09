@@ -10,6 +10,8 @@ Automatic selection prefers a working dedicated reader, then a Windows-reported 
 
 **Gamepad Battery** also checks Windows Gaming Input and XInput. Some controllers report charge in steps, which the key displays as **EMPTY**, **CRITICAL**, **LOW**, **MEDIUM**, or **FULL**. A receiver that exposes the controller as wired may leave the key at **NO DATA**. An **XInput Controller** entry follows its player slot, which Windows can assign to a different controller after reconnection. [Windows Gaming Input battery reports](https://learn.microsoft.com/en-us/windows/uwp/gaming/input-practices-for-games#get-the-state-of-the-battery) · [XInput battery levels](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_battery_information)
 
+The **Thunderobot G70** in Bluetooth XInput mode uses a direct KeyLinker query. The key displays the controller's four-step gauge as **1/4** through **4/4**. A temporarily unavailable KeyLinker reading follows the same **CACHED** and **NO DATA** rules. [KeyLinker frame and power-status reference](https://github.com/AmjadAAYD/x20ctl/blob/6b7fe08ea5a2b969077753bdfa1c9da95edd2b80/x20ctl/protocol.py)
+
 ### Tested devices with dedicated readers
 
 - **I/O Aurora.** The dedicated reader queries the USB cable and 2.4 GHz receiver, preferring the cable when both are available. The reader shows the charging state when it is present in the report. 2.4 GHz has been tested on the physical mouse. [Compx battery protocol](https://github.com/sopparus/hitscan-battery#protocol)

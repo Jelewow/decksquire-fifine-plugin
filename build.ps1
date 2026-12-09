@@ -19,8 +19,11 @@ if ($Plugin -ne 'Unity') {
 }
 if ($Plugin -eq 'Battery' -or $Plugin -eq 'DeckSquire') {
     $metadata = Join-Path $env:WINDIR 'System32\WinMetadata'
-    $references += '/r:' + (Join-Path (Split-Path -Parent $compiler) 'System.Runtime.dll')
-    foreach ($assembly in @('Windows.Devices', 'Windows.Foundation', 'Windows.Gaming', 'Windows.System')) {
+    $framework = Split-Path -Parent $compiler
+    foreach ($assembly in @('System.Runtime', 'System.Runtime.WindowsRuntime', 'System.Runtime.InteropServices.WindowsRuntime')) {
+        $references += '/r:' + (Join-Path $framework "$assembly.dll")
+    }
+    foreach ($assembly in @('Windows.Devices', 'Windows.Foundation', 'Windows.Gaming', 'Windows.Storage', 'Windows.System')) {
         $references += '/r:' + (Join-Path $metadata "$assembly.winmd")
     }
 }

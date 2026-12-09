@@ -16,7 +16,7 @@ $manifest = Get-Content -LiteralPath (Join-Path $root 'plugin\manifest.json') -E
 $manifest.Author = 'DeckSquire contributors'
 $manifest.Name = 'DeckSquire'
 $manifest.Category = 'DeckSquire'
-$manifest.Version = '1.4.1'
+$manifest.Version = '1.4.2'
 $manifest.CodePath = 'DeckSquire.exe'
 $manifest.Description = 'Windows audio, Caps Lock, device batteries, and Unity Editor controls for the D6.'
 

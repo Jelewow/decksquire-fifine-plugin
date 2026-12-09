@@ -17,6 +17,7 @@ namespace FifineTools.Battery
     {
         private const string SlotPrefix = "xinput-";
         private const uint SlotCount = 4;
+        private readonly KeyLinkerBattery keyLinker = new KeyLinkerBattery();
         private bool gamingInputStarted;
 
         internal async Task<List<WindowsBatteryDevice>> ReadAsync()
@@ -61,27 +62,36 @@ namespace FifineTools.Battery
                 }
             }
 
+            ulong? keyLinkerAddress = controllers.Count(IsLegacyXboxBluetooth) == 1
+                ? WindowsDevices.ReadKeyLinkerAddress() : null;
             using (var hash = SHA256.Create())
             {
                 foreach (RawGameController controller in controllers)
                 {
                     try
                     {
-                        BatteryReading? reading = FromReport(controller.TryGetBatteryReport(), controller.IsWireless);
-                        if (!reading.HasValue) continue;
-
                         string identity = (controller.NonRoamableId ?? string.Empty).TrimEnd('\0');
                         if (identity.Length == 0) continue;
 
+                        bool useKeyLinker = keyLinkerAddress.HasValue && IsLegacyXboxBluetooth(controller);
+                        string name = useKeyLinker ? "KeyLinker Gamepad" : controller.DisplayName;
+                        BatteryReading? reading = useKeyLinker ? await keyLinker.ReadAsync(keyLinkerAddress.Value) :
+                            FromReport(controller.TryGetBatteryReport(), controller.IsWireless);
+                        if (!reading.HasValue && !useKeyLinker) continue;
+
                         byte[] digest = hash.ComputeHash(Encoding.UTF8.GetBytes(identity));
                         string id = new Guid(digest.Take(16).ToArray()).ToString("N");
-                        string name = controller.DisplayName;
                         devices.Add(new WindowsBatteryDevice(id,
-                            string.IsNullOrWhiteSpace(name) ? "Gamepad" : name, reading.Value));
+                            string.IsNullOrWhiteSpace(name) ? "Gamepad" : name, reading, keyLinker: useKeyLinker));
                     }
                     catch (COMException) { } // The controller can disconnect while being read.
                 }
             }
+        }
+
+        private static bool IsLegacyXboxBluetooth(RawGameController controller)
+        {
+            return controller.IsWireless && controller.HardwareVendorId == 0x045e && controller.HardwareProductId == 0x02fd;
         }
 
         private static BatteryReading? FromReport(BatteryReport report, bool wireless)

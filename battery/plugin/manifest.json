@@ -2,7 +2,7 @@
   "Author": "FIFINE Tools contributors",
   "Name": "Device Batteries",
   "Description": "Show the battery levels of supported mice, keyboards, and gamepads on separate keys.",
-  "Version": "1.2.3",
+  "Version": "1.2.4",
   "SDKVersion": 1,
   "CodePath": "BatteryIndicators.exe",
   "Icon": "images/plugin.png",

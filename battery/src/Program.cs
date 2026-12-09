@@ -139,7 +139,7 @@ namespace FifineTools.Battery
             {
                 legacy = device == BatteryDevice.Mouse ? await AuroraBattery.ReadAsync() : await ReadKeyboardAsync();
             }
-            WindowsBatteryDevice automatic = windows.FirstOrDefault(item => !item.SharedInput);
+            WindowsBatteryDevice automatic = windows.FirstOrDefault(item => !item.SharedInput && item.Reading.HasValue);
             string automaticSource = legacy.HasValue ? legacyId : automatic == null ? null : automatic.Id;
             var images = new Dictionary<BatteryDisplay, string>();
             foreach (var key in visible)
@@ -151,8 +151,8 @@ namespace FifineTools.Battery
                 }
                 WindowsBatteryDevice item = windows.FirstOrDefault(candidate => candidate.Id == source);
                 BatteryReading? reading = source == legacyId ? legacy :
-                    item != null ? item.Reading : (BatteryReading?)null;
-                var display = new BatteryDisplay(reading, RememberReading(source, reading));
+                    item != null ? item.Reading : null;
+                var display = new BatteryDisplay(reading, RememberReading(source, reading, item != null && item.KeyLinker));
                 key.Value.LastSource = source;
                 if (Nullable.Equals(key.Value.Displayed, (BatteryDisplay?)display))
                 {
@@ -175,7 +175,7 @@ namespace FifineTools.Battery
                 Task.FromResult(WindowsDevices.ReadInputBatteries(device));
         }
 
-        private BatteryReading? RememberReading(string source, BatteryReading? reading)
+        private BatteryReading? RememberReading(string source, BatteryReading? reading, bool keyLinker)
         {
             // An XInput slot can be reused by an entirely different controller.
             if (source == null || GamepadBatteries.IsSlotId(source)) return null;
@@ -185,6 +185,13 @@ namespace FifineTools.Battery
             {
                 saved = cache.Read(source);
                 lastKnown[source] = saved;
+            }
+            if (keyLinker && !reading.HasValue && saved.HasValue && saved.Value.Level < BatteryLevel.OneBar)
+            {
+                // Discard the Windows estimate cached before direct KeyLinker readings were available.
+                cache.Remove(source);
+                lastKnown[source] = null;
+                return null;
             }
             if (reading.HasValue && (!saved.HasValue || reading.Value.Percent != saved.Value.Percent ||
                 reading.Value.Level != saved.Value.Level))
