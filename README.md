@@ -43,7 +43,7 @@ To get DeckSquire through the MiraBox Space web marketplace, open the listing an
 
 The manual installer for **DeckSquire 1.4.2** includes **Gamepad Battery**.
 
-1. Download the [DeckSquire 1.4.2 installer](https://raw.githubusercontent.com/Jelewow/decksquire-fifine-plugin/main/docs/space/1.4.2/local.fifine.micmute.sdPlugin) and open it with Control Deck.
+1. Download the [DeckSquire 1.4.2 installer](https://github.com/Jelewow/decksquire-fifine-plugin/releases/download/v1.4.2/local.fifine.micmute.sdPlugin) and open it with Control Deck.
 2. Drag the actions you want from **DeckSquire** onto your controller. Select a key in the layout to open its settings.
 3. If you use the Unity actions, follow the [Unity Editor setup](#unity-editor) in each project.
 
@@ -51,33 +51,31 @@ Existing microphone, audio output, and Caps Lock keys keep their settings. If yo
 
 ### Install standalone plugins
 
-Download the Windows, battery, or Unity ZIP from [GitHub Releases](https://github.com/Jelewow/decksquire-fifine-plugin/releases/latest). Battery and Unity are also available from [GitHub Packages](#github-packages).
+Download a standalone ZIP below. Device Batteries and Unity are also available from [GitHub Packages](#github-packages).
 
 1. Extract each downloaded ZIP. If you built from source, use the plugin folders in `dist`.
 2. Fully exit Control Deck from the system tray.
 3. Copy the plugin folders into `%APPDATA%\HotSpot\StreamDock\plugins`.
 4. Reopen Control Deck and drag the actions you want onto the D6. Select a key on the layout to open its settings. [Stream Dock SDK installation guide](https://sdk.key123.vip/en/guide/get-started.html)
 
-| Plugin | Plugin folder |
-| --- | --- |
-| Windows | `local.fifine.micmute.sdPlugin` |
-| Device Batteries | `local.fifine.battery.sdPlugin` |
-| Unity | `local.fifine.unitycontrols.sdPlugin` |
+| Plugin | Download | Plugin folder |
+| --- | --- | --- |
+| Windows | [1.3.1 ZIP](https://github.com/Jelewow/decksquire-fifine-plugin/releases/download/v1.0.0/fifine-mic-mute-1.3.1.zip) | `local.fifine.micmute.sdPlugin` |
+| Device Batteries | [1.2.4 ZIP](https://github.com/Jelewow/decksquire-fifine-plugin/releases/download/v1.4.2/fifine-battery-indicators-1.2.4.zip) | `local.fifine.battery.sdPlugin` |
+| Unity | [1.0.1 ZIP](https://github.com/Jelewow/decksquire-fifine-plugin/releases/download/v1.0.0/fifine-unity-controls-1.0.1.zip) | `local.fifine.unitycontrols.sdPlugin` |
 
 ### GitHub Packages
 
-GitHub Packages hosts the same standalone ZIP files as GitHub Releases. [Battery 1.2.2](https://github.com/Jelewow/decksquire-fifine-plugin/pkgs/container/decksquire-battery) · [Unity 1.0.1](https://github.com/Jelewow/decksquire-fifine-plugin/pkgs/container/decksquire-unity)
+GitHub Packages hosts the same standalone ZIP files as GitHub Releases. [Battery 1.2.4](https://github.com/Jelewow/decksquire-fifine-plugin/pkgs/container/decksquire-battery) · [Unity 1.0.1](https://github.com/Jelewow/decksquire-fifine-plugin/pkgs/container/decksquire-unity)
 
 Install ORAS, then run the command for the plugin you want to download its ZIP to the current directory. [ORAS installation guide](https://oras.land/docs/installation/)
 
 ```powershell
-oras pull ghcr.io/jelewow/decksquire-battery:1.2.2
+oras pull ghcr.io/jelewow/decksquire-battery:1.2.4
 oras pull ghcr.io/jelewow/decksquire-unity:1.0.1
 ```
 
 Extract the ZIP and follow the [standalone installation steps](#install-standalone-plugins). The Unity ZIP also contains the [Editor package](#unity-editor) for your Unity project.
-
-For **Gamepad Battery** as a standalone action, build **Device Batteries 1.2.4** from source.
 
 ### Build from source
 
