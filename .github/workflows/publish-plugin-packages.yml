@@ -24,12 +24,14 @@ jobs:
       matrix:
         include:
           - package: decksquire-battery
-            description: Mouse and keyboard battery indicators for FIFINE AmpliGame D6
-            version: 1.2.2
-            archive: fifine-battery-indicators-1.2.2.zip
-            sha256: 15a4f8c5b3dbe1212d5e1e53a8a8513787dc6980ddefa825f96ee43cb4e91cd6
+            description: Mouse, keyboard, and gamepad battery indicators for FIFINE AmpliGame D6
+            release: v1.4.2
+            version: 1.2.4
+            archive: fifine-battery-indicators-1.2.4.zip
+            sha256: 4679df4a47680a6e014d484ab41b569eb74a41ec3ab06185e70c0dc0cb6c001e
           - package: decksquire-unity
             description: Unity Editor controls for FIFINE AmpliGame D6 with the Unity 6 Editor package
+            release: v1.0.0
             version: 1.0.1
             archive: fifine-unity-controls-1.0.1.zip
             sha256: 72544a45d4f0cfdb3d1521ea7a1339d20231e7573a5a7975603879f322bf85ef
@@ -42,7 +44,7 @@ jobs:
       - name: Publish and verify the release archive
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE: v1.0.0
+          RELEASE: ${{ matrix.release }}
           PACKAGE_NAME: ${{ matrix.package }}
           PACKAGE_DESCRIPTION: ${{ matrix.description }}
           VERSION: ${{ matrix.version }}
@@ -55,13 +57,15 @@ jobs:
 
           printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           reference="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$PACKAGE_NAME:$VERSION"
-          published_at=$(gh release view "$RELEASE" --repo "$GITHUB_REPOSITORY" --json publishedAt --jq .publishedAt)
-          oras push "$reference" --artifact-type application/zip \
-            --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            --annotation "org.opencontainers.image.description=$PACKAGE_DESCRIPTION" \
-            --annotation "org.opencontainers.image.created=$published_at" \
-            --annotation "org.opencontainers.image.version=$VERSION" \
-            "$ARCHIVE:application/zip"
+          if ! oras manifest fetch --descriptor "$reference" >/dev/null 2>&1; then
+            published_at=$(gh release view "$RELEASE" --repo "$GITHUB_REPOSITORY" --json publishedAt --jq .publishedAt)
+            oras push "$reference" --artifact-type application/zip \
+              --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --annotation "org.opencontainers.image.description=$PACKAGE_DESCRIPTION" \
+              --annotation "org.opencontainers.image.created=$published_at" \
+              --annotation "org.opencontainers.image.version=$VERSION" \
+              "$ARCHIVE:application/zip"
+          fi
 
           oras pull "$reference" --output verified
           printf '%s  %s\n' "$ARCHIVE_SHA256" "verified/$ARCHIVE" | sha256sum --check
