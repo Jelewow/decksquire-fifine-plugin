@@ -16,9 +16,14 @@ namespace FifineTools.Battery
             using (var graphics = Graphics.FromImage(bitmap))
             using (var border = new Pen(Color.FromArgb(115, accent), 2))
             using (var brush = new SolidBrush(accent))
-            using (var percentFont = new Font("Segoe UI", 34, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var valueFont = new Font("Segoe UI", display.Level.HasValue ? 21 : 34, FontStyle.Bold, GraphicsUnit.Pixel))
             using (var labelFont = new Font("Segoe UI", 14, FontStyle.Bold, GraphicsUnit.Pixel))
-            using (var centered = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (var centered = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center,
+                FormatFlags = StringFormatFlags.NoWrap
+            })
             using (var frame = new GraphicsPath())
             using (var bytes = new MemoryStream())
             {
@@ -35,12 +40,12 @@ namespace FifineTools.Battery
                 DrawDevice(graphics, device, accent);
                 string level = display.Percent.HasValue
                     ? display.Percent.Value.ToString(CultureInfo.InvariantCulture) + "%"
-                    : "—";
-                graphics.DrawString(level, percentFont, brush, new RectangleF(5, 51, 118, 43), centered);
+                    : display.Level.HasValue ? display.Level.Value.ToString().ToUpperInvariant() : "—";
+                graphics.DrawString(level, valueFont, brush, new RectangleF(5, 51, 118, 43), centered);
 
                 string label = display.LastKnown ? "CACHED" :
                     display.Charging ? "CHARGING" :
-                    display.Percent.HasValue ? string.Empty : "NO DATA";
+                    (display.Percent.HasValue || display.Level.HasValue) ? string.Empty : "NO DATA";
                 graphics.DrawString(label, labelFont, brush, new RectangleF(5, 96, 118, 21), centered);
                 bitmap.Save(bytes, ImageFormat.Png);
                 return bytes.ToArray();
@@ -60,6 +65,11 @@ namespace FifineTools.Battery
                     graphics.DrawLine(line, 64, 19, 64, 28);
                     return;
                 }
+                if (device == BatteryDevice.Gamepad)
+                {
+                    DrawGamepad(graphics, line, fill);
+                    return;
+                }
 
                 graphics.DrawRectangle(line, 42, 17, 44, 27);
                 for (int column = 0; column < 4; column++)
@@ -70,17 +80,38 @@ namespace FifineTools.Battery
             }
         }
 
+        private static void DrawGamepad(Graphics graphics, Pen line, Brush fill)
+        {
+            using (var outline = new GraphicsPath())
+            {
+                outline.AddLine(52, 18, 76, 18);
+                outline.AddBezier(76, 18, 86, 17, 88, 24, 91, 39);
+                outline.AddBezier(91, 39, 93, 49, 85, 50, 80, 42);
+                outline.AddBezier(80, 42, 78, 39, 77, 38, 73, 38);
+                outline.AddLine(73, 38, 55, 38);
+                outline.AddBezier(55, 38, 51, 38, 50, 39, 48, 42);
+                outline.AddBezier(48, 42, 43, 50, 35, 49, 37, 39);
+                outline.AddBezier(37, 39, 40, 24, 42, 17, 52, 18);
+                outline.CloseFigure();
+                graphics.DrawPath(line, outline);
+            }
+            graphics.DrawLine(line, 47, 28, 57, 28);
+            graphics.DrawLine(line, 52, 23, 52, 33);
+            graphics.FillEllipse(fill, 73, 24, 5, 5);
+            graphics.FillEllipse(fill, 80, 29, 5, 5);
+        }
+
         private static Color Accent(BatteryDisplay display)
         {
-            if (!display.Percent.HasValue || display.LastKnown)
+            if ((!display.Percent.HasValue && !display.Level.HasValue) || display.LastKnown)
             {
                 return ColorTranslator.FromHtml("#C4CEDD");
             }
-            if (display.Percent.Value <= 15)
+            if (display.Percent <= 15 || display.Level == BatteryLevel.Critical || display.Level == BatteryLevel.Empty)
             {
                 return ColorTranslator.FromHtml("#FF9CA6");
             }
-            return ColorTranslator.FromHtml(display.Percent.Value <= 30 ? "#FFDC9E" : "#A3F7C5");
+            return ColorTranslator.FromHtml(display.Percent <= 30 || display.Level == BatteryLevel.Low ? "#FFDC9E" : "#A3F7C5");
         }
     }
 }

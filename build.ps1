@@ -13,8 +13,19 @@ if (-not (Test-Path -LiteralPath $compiler -PathType Leaf)) {
     throw 'The Windows .NET Framework C# compiler was not found.'
 }
 
+$references = @('/r:System.Web.Extensions.dll')
+if ($Plugin -ne 'Unity') {
+    $references += '/r:System.Drawing.dll'
+}
+if ($Plugin -eq 'Battery' -or $Plugin -eq 'DeckSquire') {
+    $metadata = Join-Path $env:WINDIR 'System32\WinMetadata'
+    $references += '/r:' + (Join-Path (Split-Path -Parent $compiler) 'System.Runtime.dll')
+    foreach ($assembly in @('Windows.Devices', 'Windows.Foundation', 'Windows.Gaming', 'Windows.System')) {
+        $references += '/r:' + (Join-Path $metadata "$assembly.winmd")
+    }
+}
 if ($Plugin -eq 'DeckSquire') {
-    & (Join-Path $PSScriptRoot 'decksquire\build.ps1') -Compiler $compiler
+    & (Join-Path $PSScriptRoot 'decksquire\build.ps1') -Compiler $compiler -References $references
     return
 }
 
@@ -41,10 +52,6 @@ New-Item -ItemType Directory -Path $package -Force | Out-Null
 $executable = Join-Path $package $manifest.CodePath
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $sourceRoot 'src') -File -Filter '*.cs' | Select-Object -ExpandProperty FullName)
 $archiveContents = @($package)
-$references = @('/r:System.Web.Extensions.dll')
-if ($Plugin -ne 'Unity') {
-    $references += '/r:System.Drawing.dll'
-}
 if ($Plugin -ne 'Microphone') {
     $sources += Join-Path $PSScriptRoot 'src\StreamDockConnection.cs'
 }

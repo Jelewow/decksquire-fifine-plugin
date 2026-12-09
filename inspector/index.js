@@ -38,6 +38,7 @@
 
     function render() {
         const audio = action === outputAction;
+        const gamepad = action.endsWith(".battery.gamepad");
         const names = new Map();
         for (const device of devices) names.set(device.name, (names.get(device.name) || 0) + 1);
         for (const field of fields) {
@@ -60,7 +61,7 @@
         }
         status.textContent = audio && devices.length < 2
             ? "Choose two connected Windows outputs."
-            : "";
+            : gamepad && devices.length === 0 ? "No gamepad battery report available." : "";
         updateSave();
     }
 

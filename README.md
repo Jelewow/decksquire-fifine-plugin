@@ -4,7 +4,7 @@
 
 # DeckSquire
 
-Eight actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock controllers on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
+Nine actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock controllers on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
 
 [![Get DeckSquire on MiraBox Space](https://img.shields.io/badge/MiraBox%20Space-Get%20DeckSquire-5060C7?style=flat&labelColor=30363D)](https://space.mirabox.net/product/20261204000419?lang=en)
 [![FIFINE AmpliGame D6 compatibility](https://img.shields.io/badge/FIFINE-AmpliGame%20D6-287A7C?style=flat&labelColor=30363D)](#device-compatibility)
@@ -22,7 +22,7 @@ Eight actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock con
 | Feature | Keypad actions |
 | --- | --- |
 | **Windows** | Toggle the default microphone's mute state, switch between two chosen audio outputs, and see Caps Lock at a glance. |
-| **Device Batteries** | Track a keyboard and a mouse. Choose an individual device or use automatic selection. |
+| **Device Batteries** | Track a keyboard, mouse, and gamepad. Choose an individual device or use automatic selection. |
 | **Unity** | Enter or exit Play Mode, pause or resume, and advance a frame. |
 
 ## Device compatibility
@@ -111,18 +111,18 @@ The key changes the default output for both regular audio and communications. In
 
 ## Battery indicators
 
-Add **Mouse Battery** or **Keyboard Battery** from **DeckSquire** or the standalone **Device Batteries** category. Open the key settings and choose **Automatic** or a specific device.
+Add **Mouse Battery**, **Keyboard Battery**, or **Gamepad Battery** from **DeckSquire** or the standalone **Device Batteries** category. Open the key settings and choose **Automatic** or a specific device. **Gamepad Battery** is available in builds from source.
 
 ![Mouse Battery settings in Control Deck with automatic device selection](docs/space/assets/control-deck-mouse-battery.png)
 
-The keys get a reading when they appear or when you select a different device, then refresh about once a minute while visible. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known percentage, and **NO DATA** means no reading is available.
+The keys get a reading when they appear or when you select a different device, then refresh about once a minute while visible. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known reading, and **NO DATA** means no reading is available.
 
-Battery indicators work with mice and keyboards that report a battery percentage to Windows, regardless of brand. Support depends on what the device or its driver reports over the current connection.
+Support depends on the battery data a device or its driver reports over the current connection. Gamepads can report a percentage or a level such as **LOW** or **FULL** through Windows Gaming Input or XInput. Some USB receivers expose the wireless gamepad to Windows as a wired controller without battery telemetry. [Gamepad battery reporting](https://learn.microsoft.com/en-us/windows/uwp/gaming/input-practices-for-games#get-the-state-of-the-battery)
 
 | Connection | How readings are obtained |
 | --- | --- |
-| Bluetooth | Windows battery properties for devices that expose battery data. |
-| USB or 2.4 GHz receiver | Windows battery properties when the driver exposes them, or a built-in reader for the model. |
+| Bluetooth | Windows battery properties and supported Windows game controller reports. |
+| USB or 2.4 GHz receiver | Windows battery properties, supported game controller reports, or a built-in reader for the model. |
 
 We tested the battery indicators on the **I/O Aurora** and **Keychron Q1 HE**. Both have dedicated readers for USB and 2.4 GHz. The Q1 HE requires compatible firmware for those modes. [Battery guide](battery/README.md)
 

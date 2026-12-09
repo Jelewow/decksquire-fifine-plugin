@@ -13,15 +13,21 @@ namespace FifineTools.Battery
             this.directory = directory;
         }
 
-        internal int? Read(string sourceId)
+        internal BatteryReading? Read(string sourceId)
         {
             try
             {
+                string text = File.ReadAllText(CachePath(sourceId));
                 int value;
-                if (int.TryParse(File.ReadAllText(CachePath(sourceId)), NumberStyles.None, CultureInfo.InvariantCulture, out value) &&
+                if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value) &&
                     value <= 100)
                 {
-                    return value;
+                    return new BatteryReading(value, false);
+                }
+                BatteryLevel level;
+                if (Enum.TryParse(text, out level) && Enum.IsDefined(typeof(BatteryLevel), text))
+                {
+                    return new BatteryReading(level, false);
                 }
             }
             catch (IOException) { }
@@ -29,7 +35,7 @@ namespace FifineTools.Battery
             return null;
         }
 
-        internal void Save(string sourceId, int percent)
+        internal void Save(string sourceId, BatteryReading reading)
         {
             try
             {
@@ -38,7 +44,9 @@ namespace FifineTools.Battery
                 string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {
-                    File.WriteAllText(temporary, percent.ToString(CultureInfo.InvariantCulture));
+                    string value = reading.Percent.HasValue
+                        ? reading.Percent.Value.ToString(CultureInfo.InvariantCulture) : reading.Level.ToString();
+                    File.WriteAllText(temporary, value);
                     if (File.Exists(path))
                     {
                         File.Replace(temporary, path, null);
