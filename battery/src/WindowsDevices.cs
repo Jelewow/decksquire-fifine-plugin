@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -10,15 +11,18 @@ namespace FifineTools.Battery
     {
         internal readonly string Id;
         internal readonly string Name;
-        internal readonly int Percent;
+        internal readonly BatteryReading? Reading;
         internal readonly bool SharedInput;
+        internal readonly bool KeyLinker;
 
-        internal WindowsBatteryDevice(Guid id, string name, int percent, bool sharedInput)
+        internal WindowsBatteryDevice(string id, string name, BatteryReading? reading,
+            bool sharedInput = false, bool keyLinker = false)
         {
-            Id = id.ToString("N");
+            Id = id;
             Name = name;
-            Percent = percent;
+            Reading = reading;
             SharedInput = sharedInput;
+            KeyLinker = keyLinker;
         }
     }
 
@@ -34,6 +38,7 @@ namespace FifineTools.Battery
         private const uint UInt32Property = 0x07;
         private const uint GuidProperty = 0x0d;
         private const uint StringProperty = 0x12;
+        private const uint StringListProperty = 0x2012;
         private const string MouseClass = "{4D36E96F-E325-11CE-BFC1-08002BE10318}";
         private const string KeyboardClass = "{4D36E96B-E325-11CE-BFC1-08002BE10318}";
         private static readonly Guid SystemContainer = new Guid("00000000-0000-0000-ffff-ffffffffffff");
@@ -49,6 +54,8 @@ namespace FifineTools.Battery
             new DevicePropertyKey("a45c254e-df1c-4efd-8020-67d146a850e0", 14);
         private static readonly DevicePropertyKey DisplayName =
             new DevicePropertyKey("b725f130-47ef-101a-a5f1-02608c9eebac", 10);
+        private static readonly DevicePropertyKey HardwareIds =
+            new DevicePropertyKey("a45c254e-df1c-4efd-8020-67d146a850e0", 3);
 
         internal static IEnumerable<string> HidInterfaces(Guid hidClass)
         {
@@ -102,11 +109,13 @@ namespace FifineTools.Battery
 
         internal static List<WindowsBatteryDevice> ReadInputBatteries(BatteryDevice kind)
         {
+            bool gamepad = kind == BatteryDevice.Gamepad;
             bool mouse = kind == BatteryDevice.Mouse;
-            HashSet<Guid> containers = InputContainers(mouse ? MouseClass : KeyboardClass);
+            HashSet<Guid> containers = gamepad ? GamepadContainers() : InputContainers(mouse ? MouseClass : KeyboardClass);
             if (containers.Count == 0) return new List<WindowsBatteryDevice>();
 
             HashSet<Guid> shared = InputContainers(mouse ? KeyboardClass : MouseClass);
+            if (gamepad) shared.UnionWith(InputContainers(KeyboardClass));
             var readings = new Dictionary<Guid, WindowsBatteryDevice>();
             foreach (string id in DeviceIds(null, Present))
             {
@@ -126,13 +135,75 @@ namespace FifineTools.Battery
                     ReadName(device, DisplayName);
                 if (!readings.ContainsKey(container) || !string.IsNullOrWhiteSpace(name))
                 {
-                    readings[container] = new WindowsBatteryDevice(container,
-                        string.IsNullOrWhiteSpace(name) ? (mouse ? "Mouse" : "Keyboard") : name,
-                        percent.Value, shared.Contains(container));
+                    readings[container] = new WindowsBatteryDevice(container.ToString("N"),
+                        string.IsNullOrWhiteSpace(name) ? kind.ToString() : name,
+                        new BatteryReading(percent.Value, false), shared.Contains(container));
                 }
             }
             return readings.Values.OrderBy(device => device.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(device => device.Id, StringComparer.Ordinal).ToList();
+        }
+
+        internal static ulong? ReadKeyLinkerAddress()
+        {
+            // The G70 exposes the legacy Xbox controller identity in Bluetooth XInput mode.
+            // Match through the Windows device container so a second controller cannot lend its battery reading.
+            var containers = GamepadContainers("VID_045E&PID_02FD");
+            if (containers.Count != 1) return null;
+
+            const string root = "BTHENUM\\DEV_";
+            const int addressLength = 12;
+            foreach (string id in DeviceIds("BTHENUM", Present | EnumeratorFilter))
+            {
+                if (!id.StartsWith(root + "98B6EA", StringComparison.OrdinalIgnoreCase) ||
+                    id.Length <= root.Length + addressLength || id[root.Length + addressLength] != '\\')
+                {
+                    continue;
+                }
+
+                uint device;
+                Guid container;
+                ulong address;
+                if (TryConnectedDevice(id, out device) && TryContainer(device, out container) &&
+                    containers.Contains(container) && ulong.TryParse(id.Substring(root.Length, addressLength),
+                        NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out address))
+                {
+                    return address;
+                }
+            }
+            return null;
+        }
+
+        private static HashSet<Guid> GamepadContainers(string hardwareId = null)
+        {
+            var containers = new HashSet<Guid>();
+            var buffer = new byte[4096];
+            foreach (string id in DeviceIds("HID", Present | EnumeratorFilter))
+            {
+                if (hardwareId != null && id.IndexOf(hardwareId, StringComparison.OrdinalIgnoreCase) < 0) continue;
+
+                uint device;
+                if (!TryConnectedDevice(id, out device)) continue;
+
+                uint size = (uint)buffer.Length;
+                uint type;
+                var key = HardwareIds;
+                if (CM_Get_DevNode_PropertyW(device, ref key, out type, buffer, ref size, 0) != 0 ||
+                    type != StringListProperty)
+                {
+                    continue;
+                }
+
+                // Windows assigns this hardware ID to joystick and gamepad HID collections.
+                string[] hardwareIds = Encoding.Unicode.GetString(buffer, 0, (int)size).Split('\0');
+                Guid container;
+                if (hardwareIds.Contains("HID_DEVICE_SYSTEM_GAME", StringComparer.OrdinalIgnoreCase) &&
+                    TryContainer(device, out container))
+                {
+                    containers.Add(container);
+                }
+            }
+            return containers;
         }
 
         private static HashSet<Guid> InputContainers(string classId)

@@ -4,7 +4,7 @@
 
 # DeckSquire
 
-Eight actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock controllers on Windows. Switch audio outputs, mute your mic, check Caps Lock and battery levels, and control Unity Editor from the deck.
+Nine actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock controllers on Windows. Switch audio outputs, mute your mic, monitor Caps Lock and peripheral batteries, and control Unity Editor from the deck.
 
 [![Get DeckSquire on MiraBox Space](https://img.shields.io/badge/MiraBox%20Space-Get%20DeckSquire-5060C7?style=flat&labelColor=30363D)](https://space.mirabox.net/product/20261204000419?lang=en)
 [![FIFINE AmpliGame D6 compatibility](https://img.shields.io/badge/FIFINE-AmpliGame%20D6-287A7C?style=flat&labelColor=30363D)](#device-compatibility)
@@ -22,7 +22,7 @@ Eight actions for the FIFINE AmpliGame D6 and compatible MiraBox Stream Dock con
 | Feature | Keypad actions |
 | --- | --- |
 | **Windows** | Toggle the default microphone's mute state, switch between two chosen audio outputs, and see Caps Lock at a glance. |
-| **Device Batteries** | Track a keyboard and a mouse. Choose an individual device or use automatic selection. |
+| **Device Batteries** | Track a keyboard, mouse, and gamepad. Choose an individual device or use automatic selection. |
 | **Unity** | Enter or exit Play Mode, pause or resume, and advance a frame. |
 
 ## Device compatibility
@@ -41,9 +41,9 @@ You need a [compatible controller](#device-compatibility) and its Windows softwa
 
 To get DeckSquire through the MiraBox Space web marketplace, open the listing and select **Get**. [DeckSquire on Space](https://space.mirabox.net/product/20261204000419?lang=en)
 
-For manual installation, follow these steps.
+The manual installer for **DeckSquire 1.4.2** includes **Gamepad Battery**.
 
-1. Download the [DeckSquire 1.4.0 installer](https://raw.githubusercontent.com/Jelewow/decksquire-fifine-plugin/main/docs/space/1.4.0/local.fifine.micmute.sdPlugin) and open it with Control Deck.
+1. Download the [DeckSquire 1.4.2 installer](https://raw.githubusercontent.com/Jelewow/decksquire-fifine-plugin/main/docs/space/1.4.2/local.fifine.micmute.sdPlugin) and open it with Control Deck.
 2. Drag the actions you want from **DeckSquire** onto your controller. Select a key in the layout to open its settings.
 3. If you use the Unity actions, follow the [Unity Editor setup](#unity-editor) in each project.
 
@@ -76,6 +76,8 @@ oras pull ghcr.io/jelewow/decksquire-unity:1.0.1
 ```
 
 Extract the ZIP and follow the [standalone installation steps](#install-standalone-plugins). The Unity ZIP also contains the [Editor package](#unity-editor) for your Unity project.
+
+For **Gamepad Battery** as a standalone action, build **Device Batteries 1.2.4** from source.
 
 ### Build from source
 
@@ -111,20 +113,22 @@ The key changes the default output for both regular audio and communications. In
 
 ## Battery indicators
 
-Add **Mouse Battery** or **Keyboard Battery** from **DeckSquire** or the standalone **Device Batteries** category. Open the key settings and choose **Automatic** or a specific device.
+Add **Mouse Battery**, **Keyboard Battery**, or **Gamepad Battery** from **DeckSquire** or the standalone **Device Batteries** category. Open the key settings and choose **Automatic** or a specific device.
 
 ![Mouse Battery settings in Control Deck with automatic device selection](docs/space/assets/control-deck-mouse-battery.png)
 
-The keys get a reading when they appear or when you select a different device, then refresh about once a minute while visible. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known percentage, and **NO DATA** means no reading is available.
-
-Battery indicators work with mice and keyboards that report a battery percentage to Windows, regardless of brand. Support depends on what the device or its driver reports over the current connection.
+The keys get a reading when they appear or when you select a different device, then refresh about once a minute while visible. **CHARGING** means the device reports that it is charging. **CACHED** marks the last known reading, and **NO DATA** means no reading is available.
 
 | Connection | How readings are obtained |
 | --- | --- |
-| Bluetooth | Windows battery properties for devices that expose battery data. |
-| USB or 2.4 GHz receiver | Windows battery properties when the driver exposes them, or a built-in reader for the model. |
+| Bluetooth | Windows battery properties, supported game controller reports, or a direct KeyLinker reading on the Thunderobot G70. |
+| USB or 2.4 GHz receiver | Windows battery properties, supported game controller reports, or a built-in reader for the model. |
 
 We tested the battery indicators on the **I/O Aurora** and **Keychron Q1 HE**. Both have dedicated readers for USB and 2.4 GHz. The Q1 HE requires compatible firmware for those modes. [Battery guide](battery/README.md)
+
+### Gamepad Battery
+
+For the **Thunderobot G70**, set the controller to **X** and connect it over Bluetooth. We tested the direct KeyLinker reading in this mode. The key displays **1/4** through **4/4**, matching the controller's four-step gauge. Other gamepads can report a percentage or levels such as **LOW** or **FULL** through Windows. [Battery guide](battery/README.md#devices-and-connections) · [Windows gamepad battery reporting](https://learn.microsoft.com/en-us/windows/uwp/gaming/input-practices-for-games#get-the-state-of-the-battery)
 
 ## Unity Editor
 

@@ -1,8 +1,8 @@
 {
   "Author": "FIFINE Tools contributors",
   "Name": "Device Batteries",
-  "Description": "Show the battery levels of supported mice and keyboards on separate keys.",
-  "Version": "1.2.2",
+  "Description": "Show the battery levels of supported mice, keyboards, and gamepads on separate keys.",
+  "Version": "1.2.4",
   "SDKVersion": 1,
   "CodePath": "BatteryIndicators.exe",
   "Icon": "images/plugin.png",
@@ -39,6 +39,17 @@
       "SupportedInMultiActions": false,
       "UserTitleEnabled": false,
       "States": [{ "Image": "images/keyboard-empty.png", "ShowTitle": false }]
+    },
+    {
+      "UUID": "local.fifine.battery.gamepad",
+      "Name": "Gamepad Battery",
+      "Tooltip": "Show the selected gamepad battery level. Updates about once a minute.",
+      "PropertyInspectorPath": "inspector/index.html",
+      "Icon": "images/gamepad.png",
+      "Controllers": ["Keypad"],
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [{ "Image": "images/gamepad-empty.png", "ShowTitle": false }]
     }
   ]
 }

@@ -24,7 +24,8 @@ namespace FifineTools.Battery
         private readonly StreamDockConnection connection;
         private readonly string actionPrefix;
         private readonly BatteryCache cache;
-        private readonly Dictionary<string, int?> lastKnown = new Dictionary<string, int?>();
+        private readonly GamepadBatteries gamepads = new GamepadBatteries();
+        private readonly Dictionary<string, BatteryReading?> lastKnown = new Dictionary<string, BatteryReading?>();
         private readonly Dictionary<string, VisibleKey> keys = new Dictionary<string, VisibleKey>();
 
         internal BatteryPlugin(StreamDockConnection connection, string actionPrefix)
@@ -48,6 +49,7 @@ namespace FifineTools.Battery
                     {
                         await RefreshAsync(BatteryDevice.Keyboard);
                         await RefreshAsync(BatteryDevice.Mouse);
+                        await RefreshAsync(BatteryDevice.Gamepad);
                         timer = null;
                         continue;
                     }
@@ -79,6 +81,7 @@ namespace FifineTools.Battery
             {
                 case "aurora": device = BatteryDevice.Mouse; break;
                 case "keychron": device = BatteryDevice.Keyboard; break;
+                case "gamepad": device = BatteryDevice.Gamepad; break;
                 default: return;
             }
 
@@ -99,15 +102,18 @@ namespace FifineTools.Battery
                 case "sendToPlugin":
                     if (message.Data("request") == "devices")
                     {
-                        var devices = WindowsDevices.ReadInputBatteries(device)
+                        var devices = (await ReadSourcesAsync(device))
                             .Select(item => new { id = item.Id, name = item.Name }).ToList();
-                        devices.Add(new
+                        if (device != BatteryDevice.Gamepad)
                         {
-                            id = LegacyId(device),
-                            name = device == BatteryDevice.Mouse
-                                ? "I/O Aurora (USB / 2.4 GHz)"
-                                : "Keychron Q1 HE (USB / 2.4 GHz / Bluetooth)"
-                        });
+                            devices.Add(new
+                            {
+                                id = LegacyId(device),
+                                name = device == BatteryDevice.Mouse
+                                    ? "I/O Aurora (USB / 2.4 GHz)"
+                                    : "Keychron Q1 HE (USB / 2.4 GHz / Bluetooth)"
+                            });
+                        }
                         await connection.SendToInspectorAsync(message, new { devices });
                     }
                     break;
@@ -127,13 +133,13 @@ namespace FifineTools.Battery
 
             string legacyId = LegacyId(device);
             List<WindowsBatteryDevice> windows = visible.Any(key => key.Value.Selection != legacyId)
-                ? WindowsDevices.ReadInputBatteries(device) : new List<WindowsBatteryDevice>();
+                ? await ReadSourcesAsync(device) : new List<WindowsBatteryDevice>();
             BatteryReading? legacy = null;
-            if (visible.Any(key => key.Value.Selection == Automatic || key.Value.Selection == legacyId))
+            if (legacyId != null && visible.Any(key => key.Value.Selection == Automatic || key.Value.Selection == legacyId))
             {
                 legacy = device == BatteryDevice.Mouse ? await AuroraBattery.ReadAsync() : await ReadKeyboardAsync();
             }
-            WindowsBatteryDevice automatic = windows.FirstOrDefault(item => !item.SharedInput);
+            WindowsBatteryDevice automatic = windows.FirstOrDefault(item => !item.SharedInput && item.Reading.HasValue);
             string automaticSource = legacy.HasValue ? legacyId : automatic == null ? null : automatic.Id;
             var images = new Dictionary<BatteryDisplay, string>();
             foreach (var key in visible)
@@ -145,8 +151,8 @@ namespace FifineTools.Battery
                 }
                 WindowsBatteryDevice item = windows.FirstOrDefault(candidate => candidate.Id == source);
                 BatteryReading? reading = source == legacyId ? legacy :
-                    item != null ? new BatteryReading(item.Percent, false) : (BatteryReading?)null;
-                var display = new BatteryDisplay(reading, RememberReading(source, reading));
+                    item != null ? item.Reading : null;
+                var display = new BatteryDisplay(reading, RememberReading(source, reading, item != null && item.KeyLinker));
                 key.Value.LastSource = source;
                 if (Nullable.Equals(key.Value.Displayed, (BatteryDisplay?)display))
                 {
@@ -163,17 +169,34 @@ namespace FifineTools.Battery
             }
         }
 
-        private int? RememberReading(string source, BatteryReading? reading)
+        private Task<List<WindowsBatteryDevice>> ReadSourcesAsync(BatteryDevice device)
         {
-            int? saved;
+            return device == BatteryDevice.Gamepad ? gamepads.ReadAsync() :
+                Task.FromResult(WindowsDevices.ReadInputBatteries(device));
+        }
+
+        private BatteryReading? RememberReading(string source, BatteryReading? reading, bool keyLinker)
+        {
+            // An XInput slot can be reused by an entirely different controller.
+            if (source == null || GamepadBatteries.IsSlotId(source)) return null;
+
+            BatteryReading? saved;
             if (!lastKnown.TryGetValue(source, out saved))
             {
                 saved = cache.Read(source);
                 lastKnown[source] = saved;
             }
-            if (reading.HasValue && reading.Value.Percent != saved)
+            if (keyLinker && !reading.HasValue && saved.HasValue && saved.Value.Level < BatteryLevel.OneBar)
             {
-                saved = reading.Value.Percent;
+                // Discard the Windows estimate cached before direct KeyLinker readings were available.
+                cache.Remove(source);
+                lastKnown[source] = null;
+                return null;
+            }
+            if (reading.HasValue && (!saved.HasValue || reading.Value.Percent != saved.Value.Percent ||
+                reading.Value.Level != saved.Value.Level))
+            {
+                saved = reading;
                 cache.Save(source, saved.Value);
                 lastKnown[source] = saved;
             }
@@ -182,7 +205,12 @@ namespace FifineTools.Battery
 
         private static string LegacyId(BatteryDevice device)
         {
-            return device == BatteryDevice.Mouse ? "aurora" : "keychron-q1-he";
+            switch (device)
+            {
+                case BatteryDevice.Mouse: return "aurora";
+                case BatteryDevice.Keyboard: return "keychron-q1-he";
+                default: return null;
+            }
         }
 
         private static async Task<BatteryReading?> ReadKeyboardAsync()
@@ -213,7 +241,8 @@ namespace FifineTools.Battery
             {
                 string id = message.Setting("batteryDeviceId");
                 Guid container;
-                string selected = id == LegacyId(Device) ? id :
+                string selected = id != null && id == LegacyId(Device) ? id :
+                    Device == BatteryDevice.Gamepad && GamepadBatteries.IsSlotId(id) ? id :
                     Guid.TryParseExact(id, "N", out container) ? container.ToString("N") : Automatic;
                 if (Selection == selected) return false;
                 Selection = selected;

@@ -1,4 +1,7 @@
-param([Parameter(Mandatory)][string]$Compiler)
+param(
+    [Parameter(Mandatory)][string]$Compiler,
+    [Parameter(Mandatory)][string[]]$References
+)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -13,7 +16,7 @@ $manifest = Get-Content -LiteralPath (Join-Path $root 'plugin\manifest.json') -E
 $manifest.Author = 'DeckSquire contributors'
 $manifest.Name = 'DeckSquire'
 $manifest.Category = 'DeckSquire'
-$manifest.Version = '1.4.0'
+$manifest.Version = '1.4.2'
 $manifest.CodePath = 'DeckSquire.exe'
 $manifest.Description = 'Windows audio, Caps Lock, device batteries, and Unity Editor controls for the D6.'
 
@@ -52,7 +55,7 @@ try {
     $sources += Join-Path $editorPackage 'Editor\UnityCommandProtocol.cs'
     $sources += Join-Path $PSScriptRoot 'Program.cs'
     $executable = Join-Path $package $manifest.CodePath
-    & $Compiler /nologo /target:winexe /platform:anycpu /codepage:65001 /optimize+ /warnaserror+ /main:FifineTools.DeckSquire.Program /r:System.Drawing.dll /r:System.Web.Extensions.dll "/out:$executable" $sources
+    & $Compiler /nologo /target:winexe /platform:anycpu /codepage:65001 /optimize+ /warnaserror+ /main:FifineTools.DeckSquire.Program $References "/out:$executable" $sources
     if ($LASTEXITCODE -ne 0) {
         throw "C# compilation failed with exit code $LASTEXITCODE."
     }

@@ -1,12 +1,16 @@
-# Mouse and keyboard battery indicators
+# Mouse, keyboard, and gamepad battery indicators
 
-The **Device Batteries** category contains **Mouse Battery** and **Keyboard Battery**. Select either key in Control Deck, choose **Automatic** or a specific device, and click **Save**.
+The **Device Batteries** category contains **Mouse Battery**, **Keyboard Battery**, and **Gamepad Battery**. Select a key in Control Deck, choose **Automatic** or a specific device, and click **Save**.
 
 ## Devices and connections
 
-Any mouse or keyboard can appear in the list when Windows identifies its device type and exposes a battery percentage. Bluetooth accessories commonly use the Battery Service. Windows can also expose battery data supplied by a USB or 2.4 GHz receiver's driver. [Microsoft Bluetooth battery guidelines](https://learn.microsoft.com/en-us/windows-hardware/design/accessory-guidelines/bluetooth-accessory-guidelines/bluetooth-accessory-guidelines-battery-profiles-services)
+A mouse, keyboard, or gamepad can appear in the list when Windows identifies its device type and exposes a battery percentage. Bluetooth accessories commonly use the Battery Service. Windows can also expose battery data supplied by a USB or 2.4 GHz receiver's driver. [Microsoft Bluetooth battery guidelines](https://learn.microsoft.com/en-us/windows-hardware/design/accessory-guidelines/bluetooth-accessory-guidelines/bluetooth-accessory-guidelines-battery-profiles-services)
 
 Automatic selection prefers a working dedicated reader, then a Windows-reported device of the relevant type. Use the device list to pin a specific peripheral when several are connected. Refresh the list after changing connections if Windows creates a separate device entry.
+
+**Gamepad Battery** also checks Windows Gaming Input and XInput. Some controllers report charge in steps, which the key displays as **EMPTY**, **CRITICAL**, **LOW**, **MEDIUM**, or **FULL**. A receiver that exposes the controller as wired may leave the key at **NO DATA**. An **XInput Controller** entry follows its player slot, which Windows can assign to a different controller after reconnection. [Windows Gaming Input battery reports](https://learn.microsoft.com/en-us/windows/uwp/gaming/input-practices-for-games#get-the-state-of-the-battery) · [XInput battery levels](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_battery_information)
+
+The **Thunderobot G70** in Bluetooth XInput mode uses a direct KeyLinker query. The key displays the controller's four-step gauge as **1/4** through **4/4**. A temporarily unavailable KeyLinker reading follows the same **CACHED** and **NO DATA** rules. [KeyLinker frame and power-status reference](https://github.com/AmjadAAYD/x20ctl/blob/6b7fe08ea5a2b969077753bdfa1c9da95edd2b80/x20ctl/protocol.py)
 
 ### Tested devices with dedicated readers
 
@@ -15,12 +19,12 @@ Automatic selection prefers a working dedicated reader, then a Windows-reported 
 
 ## Reading the key
 
-- **Percentage** is the latest reading from the device.
+- **Percentage or level** is the latest reading from the device.
 - **CHARGING** means the reader reports charging.
-- **CACHED** marks the last known percentage for that device when a new reading is unavailable.
+- **CACHED** marks the last known reading for that device when a new reading is unavailable.
 - **NO DATA** means the plugin has no stored reading for the selected source.
 
-A key gets a reading when it appears or when you select a different device. It then refreshes about once a minute while visible. The cache for each selected device is kept between Control Deck restarts.
+A key gets a reading when it appears or when you select a different device. It then refreshes about once a minute while visible. Readings with a stable device ID are cached between Control Deck restarts.
 
 ## Keychron firmware for USB and 2.4 GHz
 
