@@ -21,6 +21,7 @@ namespace FifineMicMute
     {
         private const uint ActiveEndpoints = 1;
         private const ushort StringProperty = 31;
+        private const string UnknownOutputName = "Audio output";
         private static readonly Role[] PlaybackRoles = { Role.Multimedia, Role.Console, Role.Communications };
         private static readonly PropertyKey FriendlyName = new PropertyKey
         {
@@ -33,17 +34,24 @@ namespace FifineMicMute
             return WithEnumerator<PlaybackEndpoint>(ReadDefault);
         }
 
-        internal PlaybackEndpoint Toggle(string firstId, string secondId)
+        internal PlaybackEndpoint Toggle(PlaybackEndpoint first, PlaybackEndpoint second)
         {
             return WithEnumerator(enumerator =>
             {
                 PlaybackEndpoint current = ReadDefault(enumerator);
                 List<PlaybackEndpoint> endpoints = ReadEndpoints(enumerator);
-                if (string.IsNullOrEmpty(firstId) && string.IsNullOrEmpty(secondId))
+                string firstId;
+                string secondId;
+                if (first == null && second == null)
                 {
                     // Older profiles saved no settings for their SIMGOT/Redmi switch.
                     firstId = LegacyId(endpoints, "SIMGOT");
                     secondId = LegacyId(endpoints, "Redmi 电脑音箱");
+                }
+                else
+                {
+                    firstId = ResolveId(endpoints, first, second == null ? null : second.Id);
+                    secondId = ResolveId(endpoints, second, first == null ? null : first.Id);
                 }
 
                 string currentId = current == null ? null : current.Id;
@@ -55,6 +63,21 @@ namespace FifineMicMute
                 }
                 return current;
             });
+        }
+
+        internal static string ResolveId(IEnumerable<PlaybackEndpoint> endpoints, PlaybackEndpoint saved, string otherId = null)
+        {
+            if (saved == null) return null;
+
+            PlaybackEndpoint current = endpoints.FirstOrDefault(endpoint => SameId(endpoint.Id, saved.Id));
+            if (current != null) return current.Id;
+            if (string.IsNullOrWhiteSpace(saved.Name) ||
+                string.Equals(saved.Name, UnknownOutputName, StringComparison.OrdinalIgnoreCase)) return null;
+
+            // Reconnecting a USB device can give it a new ID. Recover only a unique name match.
+            PlaybackEndpoint[] matches = endpoints.Where(endpoint =>
+                string.Equals(endpoint.Name, saved.Name, StringComparison.OrdinalIgnoreCase)).Take(2).ToArray();
+            return matches.Length == 1 && !SameId(matches[0].Id, otherId) ? matches[0].Id : null;
         }
 
         internal List<PlaybackEndpoint> List()
@@ -172,7 +195,7 @@ namespace FifineMicMute
             string id = DeviceId(endpoint);
             string name = DeviceName(endpoint);
             return string.IsNullOrEmpty(id) ? null : new PlaybackEndpoint(id,
-                string.IsNullOrWhiteSpace(name) ? "Audio output" : name);
+                string.IsNullOrWhiteSpace(name) ? UnknownOutputName : name);
         }
 
 

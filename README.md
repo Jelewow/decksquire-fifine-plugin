@@ -106,7 +106,7 @@ The key changes the default output for both regular audio and communications. In
 
 ### Microphone and Caps Lock
 
-- **Windows Microphone** toggles the Windows default input. **ON** is unmuted, **MUTED** is muted, and **N/A** means the input is unavailable. The key also follows mute changes from Windows. [Windows endpoint volume](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume)
+- **Windows Microphone** toggles the default input devices for recording and voice calls. **MUTED** means all those inputs are muted. **ON** means at least one is unmuted. **N/A** means the key couldn't read or change their state. The key follows mute changes from Windows. [Windows endpoint volume](https://learn.microsoft.com/en-us/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume)
 - **Caps Lock** turns red and shows **ON** when enabled, and shows **OFF** when disabled. The label updates automatically when Caps Lock changes in Windows. Pressing the D6 key refreshes the display.
 
 ## Battery indicators

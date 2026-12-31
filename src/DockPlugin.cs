@@ -138,7 +138,7 @@ namespace FifineMicMute
                     break;
                 case PlaybackAction:
                     image = PlaybackImage(pressed == null
-                        ? playback.Read() : playback.Toggle(pressed.FirstOutputId, pressed.SecondOutputId));
+                        ? playback.Read() : playback.Toggle(pressed.FirstOutput, pressed.SecondOutput));
                     break;
                 case CapsLockAction:
                     image = WindowsCapsLock.IsEnabled() ? capsLockOnImage : capsLockOffImage;
@@ -187,8 +187,8 @@ namespace FifineMicMute
         {
             internal readonly string Action;
             internal string LastImage;
-            internal string FirstOutputId;
-            internal string SecondOutputId;
+            internal PlaybackEndpoint FirstOutput;
+            internal PlaybackEndpoint SecondOutput;
 
             internal VisibleKey(DockEvent message)
             {
@@ -198,8 +198,16 @@ namespace FifineMicMute
 
             internal void ApplySettings(DockEvent message)
             {
-                FirstOutputId = message.Setting("firstOutputId");
-                SecondOutputId = message.Setting("secondOutputId");
+                FirstOutput = ReadOutput(message, "firstOutputId");
+                SecondOutput = ReadOutput(message, "secondOutputId");
+            }
+
+            private static PlaybackEndpoint ReadOutput(DockEvent message, string field)
+            {
+                string id = message.Setting(field);
+                string name = message.Setting(field + "Name");
+                return string.IsNullOrWhiteSpace(id) && string.IsNullOrWhiteSpace(name)
+                    ? null : new PlaybackEndpoint(id, name);
             }
         }
     }

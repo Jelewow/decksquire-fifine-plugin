@@ -36,13 +36,29 @@
         field.add(item);
     }
 
+    function currentAudioSelection(id) {
+        const savedId = typeof settings[id] === "string" ? settings[id] : "";
+        const current = savedId && devices.find(device => device.id.toLowerCase() === savedId.toLowerCase());
+        if (current) return current.id;
+
+        const savedName = settings[id + "Name"];
+        if (typeof savedName === "string" && savedName.trim() && savedName.toLowerCase() !== "audio output") {
+            const otherId = settings[id === "firstOutputId" ? "secondOutputId" : "firstOutputId"];
+            const matches = devices.filter(device => device.name.toLowerCase() === savedName.toLowerCase());
+            if (matches.length === 1 && matches[0].id.toLowerCase() !== String(otherId || "").toLowerCase()) {
+                return matches[0].id;
+            }
+        }
+        return savedId || (savedName ? "" : defaults[id] || "");
+    }
+
     function render() {
         const audio = action === outputAction;
         const gamepad = action.endsWith(".battery.gamepad");
         const names = new Map();
         for (const device of devices) names.set(device.name, (names.get(device.name) || 0) + 1);
         for (const field of fields) {
-            const value = settings[field.id] || defaults[field.id] || (audio ? "" : "auto");
+            const value = audio ? currentAudioSelection(field.id) : settings[field.id] || defaults[field.id] || "auto";
             field.options.length = 0;
             if (audio) option(field, "", "Select an output");
             else option(field, "auto", "Automatic");
